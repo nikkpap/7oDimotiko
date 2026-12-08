@@ -30,4 +30,4 @@
 
 Πηγή προγράμματος: https://blogs.sch.gr/7dimptol/599-2/ — αν κάτι διαφέρει, ισχύει το PDF του σχολείου.
 
-Έκδοση 2.4.0 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM
+Έκδοση 2.4.1 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM
