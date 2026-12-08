@@ -2,9 +2,9 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Τηλεκπαίδευση 7ου Δημοτικού</title>
-<meta name="claude:search" content="Ένα βοήθημα τηλεκπαίδευσης για δημοτικό σχολείο: διαλέγεις τάξη και βλέπεις το τρέχον ή το επόμενο μάθημα με αντίστροφη μέτρηση και ένα μεγάλο κουμπί που αντιγράφει τον σύνδεσμο Webex και τον ανοίγει. Δείχνει το ημερήσιο και το εβδομαδιαίο ωρολόγιο πρόγραμμα, στέλνει ειδοποιήσεις πριν από κάθε ώρα και έχει λίστα εκπαιδευτικών με κουμπιά αντιγραφής. Μπλε σχολικό τετράδιο με κίτρινη πινελιά μολυβιού.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>7ο Δημοτικό Πτολεμαΐδας</title>
+<meta name="description" content="Ανακοινώσεις, καιρός Πτολεμαΐδας και γρήγορη σύνδεση στην τηλεκπαίδευση (Webex) για τις τάξεις Α΄–ΣΤ΄ του 7ου Δημοτικού Σχολείου Πτολεμαΐδας.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1d4ed8">
 <link rel="icon" href="icon-192.png">
@@ -13,38 +13,103 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: friendly, calm, for parents and kids in a hurry at 08:10
-   IDEA: the school timetable card stuck on the fridge
-   PICTURE: big "now" card with the lesson, countdown and a giant join button
-   COLOUR+TYPE: school blue #1d4ed8 ground band, pencil yellow #facc15 accent; Manrope
-   LAYOUT: one column, class chips → now card → today list → week → teachers */
-:root{color-scheme:light dark;--bg:light-dark(#f4f7ff,#0b1226);--card:light-dark(#fff,#131d3a);--ink:light-dark(#0f172a,#e8eeff);--mute:light-dark(#55617a,#9aa8c9);--blue:#1d4ed8;--blue2:light-dark(#dbe6ff,#1c2b57);--yel:#facc15;--line:light-dark(#e2e8f5,#24315a);--ok:#16a34a}
+/* Σχολικό ψυγείο: ανακοινώσεις + καιρός, και το ωρολόγιο πρόγραμμα τηλεκπαίδευσης.
+   Μπλε σχολικό #1d4ed8, κίτρινο μολυβιού #facc15, κόκκινο ανακοίνωσης #b91c1c. Manrope. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7ff,#0b1226);--card:light-dark(#fff,#131d3a);--ink:light-dark(#0f172a,#e8eeff);--mute:light-dark(#55617a,#9aa8c9);--blue:#1d4ed8;--blue2:light-dark(#dbe6ff,#1c2b57);--yel:#facc15;--red:#b91c1c;--line:light-dark(#e2e8f5,#24315a);--ok:#16a34a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:760px;margin:0 auto;padding:0 16px}
-h1,h2{line-height:1.1;text-wrap:balance;margin:0}
-button,a.btn{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left))}
+h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}
+
+:where(button,a.btn){font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 16px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.ghost{background:var(--blue2);color:var(--ink);font-weight:700;font-size:14px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<style>
-header{background:var(--blue);color:#fff;padding:22px 0 70px}
-header h1{font-size:clamp(26px,6vw,36px);font-weight:800}
-header p{margin:6px 0 0;opacity:.85;font-size:15px}
-.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:18px}
-.chip{background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:20px;padding:10px 0}
-.chip[aria-pressed=true]{background:var(--yel);color:#1e1b0a}
-</style>
-<header><div class="wrap">
-<h1>Τηλεκπαίδευση · 7ο Δημοτικό Πτολεμαΐδας</h1>
-<p>Διάλεξε τάξη, πάτα «Σύνδεση» και μπες στο μάθημα.</p>
-<div class="chips" id="chips" role="group" aria-label="Τάξη"></div>
-</div></header>
 
 <style>
+.top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding-top:env(safe-area-inset-top);box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.hd{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:6px}
+.hd img{width:40px;height:40px;border-radius:10px;flex:none}
+.hd b{display:block;font-size:17px;line-height:1.2}.hd span{font-size:13px;opacity:.8}
+.tabs{display:flex;gap:6px;padding-bottom:10px}
+.tab{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;color:#fff;text-decoration:none;font-weight:800;background:rgba(255,255,255,.12)}
+.tab[aria-current=page]{background:var(--yel);color:#1e1b0a}
+.badge{background:var(--red);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px;line-height:1.5}
+</style>
+<header class="top">
+  <div class="wrap hd"><img src="icon-192.png" alt=""><div><b>7ο Δημοτικό Πτολεμαΐδας</b><span>Ανακοινώσεις · Καιρός · Τηλεκπαίδευση</span></div></div>
+  <nav class="wrap tabs" aria-label="Σελίδες">
+    <a class="tab" href="#anakoinoseis" data-v="anakoinoseis">Ανακοινώσεις <span class="badge" id="newBadge" hidden>0</span></a>
+    <a class="tab" href="#programma" data-v="programma">Τηλεκπαίδευση</a>
+  </nav>
+</header>
+
+<!-- ================= ΣΕΛΙΔΑ 1: ΑΝΑΚΟΙΝΩΣΕΙΣ + ΚΑΙΡΟΣ ================= -->
+<style>
+.band{background:var(--blue);color:#fff;padding:14px 0 0}
+.wx{background:var(--card);color:var(--ink);border-radius:22px;border:1px solid var(--line);box-shadow:0 12px 30px rgba(15,23,42,.15);padding:18px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;position:relative;top:44px;margin-top:-30px}
+@media(min-width:720px){.wx{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}}
+.wnow{display:flex;align-items:center;gap:14px}
+.wnow svg{width:84px;height:84px;flex:none}
+.wt{font-size:clamp(44px,11vw,60px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.wd{font-weight:800;font-size:18px}
+.wm{color:var(--mute);font-size:14px}
+.wdays{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.wday{text-align:center;background:var(--bg);border-radius:14px;padding:8px 2px;font-size:13px}
+.wday b{display:block;font-size:14px}
+.wday svg{width:36px;height:36px;display:block;margin:2px auto}
+.wday .mx{font-weight:800;font-size:15px}.wday .mn{color:var(--mute)}
+.wday .pp{color:#2563eb;font-weight:700;font-size:12px}
+.wfoot{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:13px;color:var(--mute)}
+.wfoot a{color:inherit}
+.frost{background:light-dark(#e0f2fe,#0c2b45);color:light-dark(#075985,#bae6fd);font-weight:800;border-radius:99px;padding:3px 10px;font-size:13px}
+.home{padding-top:62px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.sec-h h2{font-size:24px;font-weight:800}
+.mini{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:22px;color:var(--ink);text-decoration:none}
+.mini .ml{flex:1}.mini small{display:block;color:var(--mute);font-weight:700;font-size:13px}
+.mini b{font-size:17px}
+.mini .go{background:var(--yel);color:#1e1b0a;font-weight:800;border-radius:12px;padding:10px 14px;white-space:nowrap}
+.annl{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.ann{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#1d4ed8);border-radius:18px;padding:16px 18px}
+.ann-h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;color:var(--mute);font-weight:700}
+.tag{background:var(--c);color:#fff;border-radius:99px;padding:2px 10px}
+.nw{background:var(--yel);color:#1e1b0a;border-radius:99px;padding:2px 10px}
+.ann h3{font-size:clamp(19px,4.6vw,23px);font-weight:800;margin:8px 0 6px;color:var(--ink)}
+.ann p{margin:0;white-space:pre-line}
+.ann-f{margin-top:10px;font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 14px}
+.ann-f a{color:var(--blue);font-weight:700}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--mute)}
+.upd{font-size:13px;color:var(--mute);margin-top:10px}
+</style>
+<section id="v-anakoinoseis" class="view" hidden>
+  <div class="band"><div class="wrap">
+    <div class="wx" id="wx" aria-live="polite">
+      <div class="wnow"><div class="wt">--°</div><div><div class="wd">Φόρτωση καιρού…</div><div class="wm">Πτολεμαΐδα</div></div></div>
+    </div>
+  </div></div>
+  <main class="wrap home">
+    <a class="mini" href="#programma" id="mini"><span class="ml"><small id="miniL">Τηλεκπαίδευση</small><b id="miniT">Δες το πρόγραμμα</b></span><span class="go">Άνοιγμα</span></a>
+    <div class="sec-h"><h2>Ανακοινώσεις</h2><button class="ghost" id="bellBtn">Ειδοποιήσεις: Όχι</button></div>
+    <ul class="annl" id="ann"><li class="empty">Φόρτωση ανακοινώσεων…</li></ul>
+    <div class="upd" id="annUpd"></div>
+  </main>
+</section>
+
+<!-- ================= ΣΕΛΙΔΑ 2: ΤΗΛΕΚΠΑΙΔΕΥΣΗ ================= -->
+<style>
+.pband{background:var(--blue);color:#fff;padding:16px 0 70px}
+.pband h1{font-size:clamp(24px,6vw,34px);font-weight:800}
+.pband p{margin:6px 0 0;opacity:.85;font-size:15px}
+.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:16px}
+.chip{background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:20px;padding:10px 0}
+.chip[aria-pressed=true]{background:var(--yel);color:#1e1b0a}
 .now{background:var(--card);border-radius:22px;margin-top:-52px;padding:22px;box-shadow:0 12px 30px rgba(15,23,42,.15);border:1px solid var(--line)}
 .lbl{font-size:13px;font-weight:700;color:var(--mute)}
 .subj{font-size:clamp(32px,8vw,48px);font-weight:800;line-height:1.05;margin:4px 0}
@@ -53,151 +118,212 @@ header p{margin:6px 0 0;opacity:.85;font-size:15px}
 .cd.live{color:var(--ok)}
 .join{background:var(--yel);color:#1e1b0a;font-weight:800;font-size:22px;width:100%;min-height:64px;margin-top:12px;box-shadow:0 4px 0 #b08d00}
 .join:active{transform:translateY(2px);box-shadow:0 2px 0 #b08d00}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.ghost{background:var(--blue2);color:var(--ink);font-weight:700;font-size:14px;flex:1 1 150px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:#0f172a;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;transition:transform .25s;z-index:9;max-width:92vw;text-align:center}
-.toast.on{transform:translateX(-50%) translateY(0)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.row>*{flex:1 1 150px}
 .alert{display:none;background:var(--yel);color:#1e1b0a;border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:700}
 .alert.on{display:block}
-</style>
-<main class="wrap">
-<section class="now" aria-live="polite">
-<div class="lbl" id="nowLbl">Τώρα</div>
-<div class="subj" id="nowSubj">—</div>
-<div class="teach" id="nowTeach"></div>
-<div class="cd" id="nowCd"></div>
-<a class="btn join" id="joinBtn" href="#" target="_blank" rel="noopener">Σύνδεση στο μάθημα</a>
-<div class="row">
-<button class="ghost" id="copyBtn">Αντιγραφή συνδέσμου</button>
-<button class="ghost" id="notifBtn">Ειδοποιήσεις: Όχι</button>
-<button class="ghost" id="instBtn" hidden>Εγκατάσταση στην οθόνη</button>
-</div>
-<div class="alert" id="alert"></div>
-</section>
-
-<style>
-h2{font-size:22px;font-weight:800;margin:30px 0 12px}
+.prog h2{font-size:22px;font-weight:800;margin:30px 0 12px}
 .days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
 .day{background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:700;flex:none}
 .day[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .list{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
 .it{display:grid;grid-template-columns:88px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px}
+.it.t2{grid-template-columns:minmax(0,1fr) auto auto}
 .it.cur{border:2px solid var(--yel);background:light-dark(#fffbea,#2a2711)}
 .it.past{opacity:.5}
 .tm{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px;line-height:1.2}
 .tm small{display:block;font-weight:600;color:var(--mute);font-size:13px}
 .nm{font-weight:800}.nm small{display:block;font-weight:600;color:var(--mute);font-size:13px}
-.go{background:var(--blue);color:#fff;font-weight:700;font-size:14px;padding:8px 12px}
+.go2{background:var(--blue);color:#fff;font-weight:700;font-size:14px;padding:8px 12px}
+.cp{background:var(--blue2);color:var(--ink);font-weight:700;font-size:14px;padding:8px 12px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+@media(max-width:420px){.it{grid-template-columns:64px minmax(0,1fr) auto;gap:8px}.it.t2{grid-template-columns:minmax(0,1fr) auto}.it.t2 .cp{display:none}}
 </style>
-<h2 id="dayTitle">Πρόγραμμα</h2>
-<div class="days" id="days" role="group" aria-label="Ημέρα"></div>
-<ul class="list" id="list"></ul>
-
-<h2>Εκπαιδευτικοί της τάξης</h2>
-<ul class="list" id="teachers"></ul>
+<section id="v-programma" class="view" hidden>
+  <div class="pband"><div class="wrap">
+    <h1>Τηλεκπαίδευση 2026-27</h1>
+    <p>Διάλεξε τάξη, πάτα «Σύνδεση» και μπες στο μάθημα.</p>
+    <div class="chips" id="chips" role="group" aria-label="Τάξη"></div>
+  </div></div>
+  <main class="wrap prog">
+    <section class="now" aria-live="polite">
+      <div class="lbl" id="nowLbl">Τώρα</div>
+      <div class="subj" id="nowSubj">—</div>
+      <div class="teach" id="nowTeach"></div>
+      <div class="cd" id="nowCd"></div>
+      <a class="btn join" id="joinBtn" href="#" target="_blank" rel="noopener">Σύνδεση στο μάθημα</a>
+      <div class="row">
+        <button class="ghost" id="copyBtn">Αντιγραφή συνδέσμου</button>
+        <button class="ghost" id="notifBtn">Ειδοποιήσεις: Όχι</button>
+        <button class="ghost" id="instBtn" hidden>Εγκατάσταση στην οθόνη</button>
+      </div>
+      <div class="alert" id="alert"></div>
+    </section>
+    <h2 id="dayTitle">Πρόγραμμα</h2>
+    <div class="days" id="days" role="group" aria-label="Ημέρα"></div>
+    <ul class="list" id="list"></ul>
+    <h2>Εκπαιδευτικοί της τάξης</h2>
+    <ul class="list" id="teachers"></ul>
+  </main>
+</section>
 
 <style>
 footer{color:var(--mute);font-size:13px;padding:30px 0 40px}
 footer a{color:inherit}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140px);background:#0f172a;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;transition:transform .25s;z-index:9;max-width:92vw;text-align:center;visibility:hidden}
+.toast.on{transform:translateX(-50%) translateY(0);visibility:visible}
 </style>
-<footer>
-<p>Πηγή: <a href="https://blogs.sch.gr/7dimptol/599-2/" target="_blank" rel="noopener">blog σχολείου</a> · <a href="https://blogs.sch.gr/7dimptol/files/2026/11/PROGRAMMA-THLEKPAIDEYSHS-26-27.pdf" target="_blank" rel="noopener">PDF προγράμματος 2026-27</a>. Αν κάτι διαφέρει, ισχύει το PDF του σχολείου.</p>
-<p>Οι ειδοποιήσεις έρχονται όσο η εφαρμογή/σελίδα είναι ανοιχτή (ακόμη κι αν είναι στο παρασκήνιο). Σε iPhone: Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας».</p>
-<p>Έκδοση 1.1.0 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM</p>
+<footer class="wrap">
+  <p>Πρόγραμμα: <a href="https://blogs.sch.gr/7dimptol/599-2/" target="_blank" rel="noopener">blog σχολείου</a> · <a href="https://blogs.sch.gr/7dimptol/files/2026/11/PROGRAMMA-THLEKPAIDEYSHS-26-27.pdf" target="_blank" rel="noopener">PDF 2026-27</a> (αν κάτι διαφέρει, ισχύει το PDF). Καιρός: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
+  <p>Οι ειδοποιήσεις έρχονται όσο η εφαρμογή είναι ανοιχτή (και στο παρασκήνιο). iPhone: Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας».</p>
+  <p>Έκδοση 2.0.0 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM · <a href="admin.html">Διαχείριση</a></p>
 </footer>
-</main>
 <div class="toast" id="toast"></div>
 
 <script>
 {
-const W='https://mineduprimary.webex.com/meet/';
-const S={
- EN:['Αγγλικά','Ειρήνη Λιάκου','https://minedusecondary.webex.com/meet/renliak','#dc2626'],
- PL:['Πληροφορική','Αλεξάνδρα Χριστοφορίδου',W+'calexandra','#0891b2'],
- GY:['Φυσική Αγωγή','Γιάννης Βακαδάρης',W+'vakadaris','#16a34a'],
- MO:['Μουσική','Εβελίνα Παπά',W+'evelpapa','#9333ea'],
- EI:['Εικαστικά','Σοφία Γκαργκάλα',W+'sgkargkala','#ea580c'],
- TH:['Θεατρική Αγωγή','Αναστασία Κωλέση',W+'ankolesi','#db2777'],
- GE:['Γερμανικά','Ευαγγελία Καραστέργιου',W+'evkaraste','#ca8a04'],
- FR:['Γαλλικά','Παρασκευή Σταθά',W+'pstatha','#4f46e5']};
-const C={
- 'Α':{t:['Βασιλική Λιάπτση','vliaptsi'],w:['T T GY TH T','T PL T T GY','T EN T T T','T T T MO T','T T T EI EN']},
- 'Β':{t:['Άννα Ποζίδου','annpozidou'],w:['T T T MO TH','T T GY T T','PL T T T EN','T T T T T','T T EN GY EI']},
- 'Γ':{t:['Δάφνη Στεργιοπούλου','stedafni'],w:['T EN T T GY','T T T PL T','T T EN T T','T T T GY EI','T T MO T TH']},
- 'Δ':{t:['Τάσος Ιωαννίδης','ioantas'],w:['T T MO T EN','T T T T PL','T GY T T T','T T GY T T','EN T EI TH T']},
- 'Ε':{t:['Αθηνά Φώτη','fotiathi'],w:['T T EN T T','T T PL GY T','T T T GY T','T T T EI T','T EN GE GE T']},
- 'ΣΤ':{t:['Δημήτρης Σωτηριάδης','disotiri'],w:['EN T T GY T','T T T T FR','EN PL T T T','T T EI T MO','T T GY T T']}};
-const P=[[8,15,8,45],[8,55,9,25],[9,35,10,5],[10,15,10,45],[10,55,11,25]];
-const D=['Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή'];
+/* ---------- κοινά ---------- */
 const $=id=>document.getElementById(id);
 const st={get(k,d){try{const v=localStorage.getItem('tlk_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tlk_'+k,JSON.stringify(v))}catch(e){}}};
-let cls=st.get('cls',null), notif=st.get('notif',false), selDay=null, fired={}, cur=null;
 const pad=n=>String(n).padStart(2,'0');
 const hm=(h,m)=>pad(h)+':'+pad(m);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2400)}
+let notif=st.get('notif',false);
+let swReg=null;
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}catch(e){}
+let actx=null;
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[0,.25].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t+.2);o.connect(g).connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.22)})}catch(e){}}
+function sysNotify(title,body,u){try{if(window.Notification&&Notification.permission==='granted'){const o={body,tag:'tlk'+title,icon:'icon-192.png',badge:'icon-192.png',vibrate:[200,100,200],data:{u}};
+  if(swReg)swReg.showNotification(title,o);else{const nt=new Notification(title,o);nt.onclick=()=>{window.focus();if(u)window.open(u,'_blank')}}}}catch(e){}}
+function notifLabel(){const t='Ειδοποιήσεις: '+(notif?'Ναι':'Όχι');$('notifBtn').textContent=t;$('bellBtn').textContent=t}
+async function toggleNotif(){notif=!notif;st.set('notif',notif);notifLabel();
+  if(notif){beep();try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}
+    const ok=window.Notification&&Notification.permission==='granted';toast(ok?'Θα ειδοποιείσαι για μαθήματα και νέες ανακοινώσεις':'Ειδοποίηση με ήχο & μήνυμα μέσα στη σελίδα')}}
+$('notifBtn').onclick=toggleNotif;$('bellBtn').onclick=toggleNotif;
+let deferred=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('instBtn').hidden=false});
+$('instBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('instBtn').hidden=true};
+
+/* ---------- πλοήγηση ---------- */
+const VIEWS=['anakoinoseis','programma'];
+function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='anakoinoseis';
+  VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.v===v?'page':'false'));
+  if(v==='anakoinoseis')markSeen();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+
+/* ---------- καιρός (Open-Meteo, Πτολεμαΐδα) ---------- */
+const WXURL='https://api.open-meteo.com/v1/forecast?latitude=40.5143&longitude=21.6782&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FAthens&forecast_days=5';
+const WN={0:'Αίθριος',1:'Κυρίως αίθριος',2:'Λίγα σύννεφα',3:'Συννεφιά',45:'Ομίχλη',48:'Ομίχλη με πάχνη',51:'Ελαφριά ψιχάλα',53:'Ψιχάλα',55:'Πυκνή ψιχάλα',56:'Παγωμένη ψιχάλα',57:'Παγωμένη ψιχάλα',61:'Ασθενής βροχή',63:'Βροχή',65:'Ισχυρή βροχή',66:'Παγωμένη βροχή',67:'Παγωμένη βροχή',71:'Ασθενής χιονόπτωση',73:'Χιονόπτωση',75:'Ισχυρή χιονόπτωση',77:'Χιονόκοκκοι',80:'Μπόρες',81:'Μπόρες',82:'Ισχυρές μπόρες',85:'Χιονοπτώσεις',86:'Ισχυρές χιονοπτώσεις',95:'Καταιγίδα',96:'Καταιγίδα με χαλάζι',99:'Καταιγίδα με χαλάζι'};
+function kind(c,day){if(c<=1)return day?'sun':'moon';if(c===2)return day?'pcloud':'moon';if(c===3)return'cloud';if(c===45||c===48)return'fog';if((c>=71&&c<=77)||c===85||c===86)return'snow';if(c>=95)return'storm';return'rain'}
+const CL='<path d="M13 36h23a8 8 0 0 0 1-16 11 11 0 0 0-21-3 9.5 9.5 0 0 0-3 19z" fill="#cbd5e1"/>';
+function icon(k){const s=(b)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${b}</svg>`;
+  const sun=(x,y,r)=>`<g stroke="#f59e0b" stroke-width="3" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a=>{const t=a*Math.PI/180;return`<line x1="${x+Math.cos(t)*(r+4)}" y1="${y+Math.sin(t)*(r+4)}" x2="${x+Math.cos(t)*(r+8)}" y2="${y+Math.sin(t)*(r+8)}"/>`}).join('')}</g><circle cx="${x}" cy="${y}" r="${r}" fill="#facc15"/>`;
+  switch(k){
+   case'sun':return s(sun(24,24,9));
+   case'moon':return s('<path d="M30 8a16 16 0 1 0 10 26A13 13 0 0 1 30 8z" fill="#fde68a"/>');
+   case'pcloud':return s(sun(17,17,7)+CL);
+   case'cloud':return s(CL);
+   case'fog':return s(CL+'<g stroke="#94a3b8" stroke-width="3" stroke-linecap="round"><line x1="10" y1="41" x2="38" y2="41"/><line x1="14" y1="46" x2="34" y2="46"/></g>');
+   case'snow':return s(CL+'<g fill="#7dd3fc"><circle cx="16" cy="42" r="2.6"/><circle cx="25" cy="45" r="2.6"/><circle cx="34" cy="42" r="2.6"/></g>');
+   case'storm':return s(CL+'<path d="M25 30l-6 10h5l-3 8 9-12h-5l3-6z" fill="#facc15"/>');
+   default:return s(CL+'<g stroke="#3b82f6" stroke-width="3" stroke-linecap="round"><line x1="16" y1="39" x2="14" y2="45"/><line x1="25" y1="39" x2="23" y2="45"/><line x1="34" y1="39" x2="32" y2="45"/></g>')}}
+const DS=['Κυρ','Δευ','Τρί','Τετ','Πέμ','Παρ','Σάβ'];
+function pd(s){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+const T=v=>{const n=Math.round(v);return(n<0?'−':'')+Math.abs(n)+'°'};
+function renderWx(d){
+  const c=d.current,dl=d.daily,k=kind(c.weather_code,c.is_day);
+  const frost=dl.temperature_2m_min.slice(0,2).some(t=>t<=-2);
+  const days=dl.time.map((t,i)=>{const dt=pd(t);return`<div class="wday"><b>${i===0?'Σήμ.':DS[dt.getDay()]}</b>${icon(kind(dl.weather_code[i],1))}<div class="mx">${T(dl.temperature_2m_max[i])}</div><div class="mn">${T(dl.temperature_2m_min[i])}</div><div class="pp">${dl.precipitation_probability_max[i]??0}%</div></div>`}).join('');
+  $('wx').innerHTML=`<div class="wnow">${icon(k)}<div><div class="wt">${T(c.temperature_2m)}</div><div class="wd">${esc(WN[c.weather_code]||'—')}</div><div class="wm">Αίσθηση ${T(c.apparent_temperature)} · Άνεμος ${Math.round(c.wind_speed_10m)} km/h · Υγρασία ${c.relative_humidity_2m}%</div></div></div><div class="wdays">${days}</div><div class="wfoot"><span>Πτολεμαΐδα · ${new Date().toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'})}${frost?' <span class="frost">Πιθανός παγετός</span>':''}</span><a href="https://open-meteo.com/" target="_blank" rel="noopener">Πηγή: Open-Meteo</a></div>`}
+async function loadWx(){try{const r=await fetch(WXURL,{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();st.set('wx',d);renderWx(d)}catch(e){const d=st.get('wx',null);if(d)renderWx(d);else $('wx').innerHTML='<div class="wnow"><div><div class="wd">Ο καιρός δεν είναι διαθέσιμος τώρα</div><div class="wm">Δοκίμασε ξανά σε λίγο.</div></div></div>'}}
+
+/* ---------- ανακοινώσεις ---------- */
+const API='https://api.github.com/repos/nikkpap/7oDimotiko/contents/announcements.json?ref=main';
+const LV={urgent:['Σημαντικό','#b91c1c'],info:['Ενημέρωση','#1d4ed8'],ok:['Καλά νέα','#15803d']};
+let seen=new Set(st.get('seen',[])),fresh=new Set(),known=null,items=[];
+function alive(a){const e=pd(a.expires);if(!e)return true;e.setHours(23,59,59);return new Date()<=e}
+function fdate(s){const d=pd(s);return d?d.toLocaleDateString('el-GR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):''}
+function safeUrl(u){return /^https?:\/\//i.test(u||'')?u:''}
+function renderAnn(){
+  const list=items.filter(alive).sort((a,b)=>(!!b.pinned-!!a.pinned)||String(b.date).localeCompare(String(a.date)));
+  if(!list.length){$('ann').innerHTML='<li class="empty">Δεν υπάρχουν ενεργές ανακοινώσεις αυτή τη στιγμή.</li>';updBadge();return}
+  $('ann').innerHTML=list.map(a=>{const lv=LV[a.level]||LV.info,u=safeUrl(a.link);
+    return`<li class="ann" style="--c:${lv[1]}"><div class="ann-h"><span class="tag">${lv[0]}</span><span>${esc(fdate(a.date))}</span>${fresh.has(a.id)?'<span class="nw">Νέο</span>':''}</div><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p>${(a.source||u)?`<div class="ann-f">${a.source?`<span>Πηγή: ${esc(a.source)}</span>`:''}${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Περισσότερα</a>`:''}</div>`:''}</li>`}).join('');
+  updBadge()}
+function unseen(){return items.filter(alive).filter(a=>!seen.has(a.id))}
+function updBadge(){const n=unseen().length,b=$('newBadge');b.hidden=!n;b.textContent=n}
+function markSeen(){const u=unseen();if(!u.length)return;u.forEach(a=>{fresh.add(a.id);seen.add(a.id)});st.set('seen',[...seen]);renderAnn()}
+async function getAnn(){
+  try{const r=await fetch(API,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok)return await r.json()}catch(e){}
+  try{const r=await fetch('announcements.json?t='+Date.now(),{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}
+  return null}
+async function loadAnn(){
+  let d=await getAnn(),off=false;if(!d){d=st.get('ann',null);off=true}else st.set('ann',d);
+  if(!d){$('ann').innerHTML='<li class="empty">Οι ανακοινώσεις δεν φορτώθηκαν. Έλεγξε τη σύνδεση.</li>';return}
+  items=(Array.isArray(d)?d:d.items||[]).filter(a=>a&&a.id&&a.title);
+  const ids=new Set(items.filter(alive).map(a=>a.id));
+  if(known&&notif){items.filter(a=>alive(a)&&!known.has(a.id)).forEach(a=>{beep();sysNotify('Νέα ανακοίνωση: '+a.title,(a.body||'').slice(0,140),location.href.split('#')[0]+'#anakoinoseis')})}
+  known=ids;
+  unseen().forEach(a=>fresh.add(a.id));
+  renderAnn();
+  if(!$('v-anakoinoseis').hidden&&!document.hidden)markSeen();
+  $('annUpd').textContent=(off?'Χωρίς σύνδεση · ':'')+'Τελευταίος έλεγχος: '+new Date().toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'})}
+
+/* ---------- τηλεκπαίδευση ---------- */
+const W='https://mineduprimary.webex.com/meet/';
+const S={EN:['Αγγλικά','Ειρήνη Λιάκου','https://minedusecondary.webex.com/meet/renliak','#dc2626'],PL:['Πληροφορική','Αλεξάνδρα Χριστοφορίδου',W+'calexandra','#0891b2'],GY:['Φυσική Αγωγή','Γιάννης Βακαδάρης',W+'vakadaris','#16a34a'],MO:['Μουσική','Εβελίνα Παπά',W+'evelpapa','#9333ea'],EI:['Εικαστικά','Σοφία Γκαργκάλα',W+'sgkargkala','#ea580c'],TH:['Θεατρική Αγωγή','Αναστασία Κωλέση',W+'ankolesi','#db2777'],GE:['Γερμανικά','Ευαγγελία Καραστέργιου',W+'evkaraste','#ca8a04'],FR:['Γαλλικά','Παρασκευή Σταθά',W+'pstatha','#4f46e5']};
+const C={'Α':{t:['Βασιλική Λιάπτση','vliaptsi'],w:['T T GY TH T','T PL T T GY','T EN T T T','T T T MO T','T T T EI EN']},'Β':{t:['Άννα Ποζίδου','annpozidou'],w:['T T T MO TH','T T GY T T','PL T T T EN','T T T T T','T T EN GY EI']},'Γ':{t:['Δάφνη Στεργιοπούλου','stedafni'],w:['T EN T T GY','T T T PL T','T T EN T T','T T T GY EI','T T MO T TH']},'Δ':{t:['Τάσος Ιωαννίδης','ioantas'],w:['T T MO T EN','T T T T PL','T GY T T T','T T GY T T','EN T EI TH T']},'Ε':{t:['Αθηνά Φώτη','fotiathi'],w:['T T EN T T','T T PL GY T','T T T GY T','T T T EI T','T EN GE GE T']},'ΣΤ':{t:['Δημήτρης Σωτηριάδης','disotiri'],w:['EN T T GY T','T T T T FR','EN PL T T T','T T EI T MO','T T GY T T']}};
+const P=[[8,15,8,45],[8,55,9,25],[9,35,10,5],[10,15,10,45],[10,55,11,25]];
+const D=['Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή'];
+let cls=st.get('cls','Α'),selDay=0,fired={},cur=null;if(!C[cls])cls='Α';
 function lesson(c,d,p){const code=C[c].w[d].split(' ')[p];if(code==='T')return{n:'Δάσκαλος/α τάξης',t:C[c].t[0],u:W+C[c].t[1],col:'#1d4ed8'};const s=S[code];return{n:s[0],t:s[1],u:s[2],col:s[3]}}
 function at(d,h,m){const x=new Date(d);x.setHours(h,m,0,0);return x}
 function schoolDay(now){const g=now.getDay();return g>=1&&g<=5?g-1:-1}
-// Find current or next lesson from now
-function findNow(now){
- for(let k=0;k<8;k++){const day=new Date(now);day.setDate(now.getDate()+k);const d=schoolDay(day);if(d<0)continue;
-  for(let p=0;p<5;p++){const s=at(day,P[p][0],P[p][1]),e=at(day,P[p][2],P[p][3]);if(e>now)return{d,p,s,e,live:s<=now,day}}}
- return null}
-function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2200)}
+function findNow(now){for(let k=0;k<8;k++){const day=new Date(now);day.setDate(now.getDate()+k);const d=schoolDay(day);if(d<0)continue;
+  for(let p=0;p<5;p++){const s=at(day,P[p][0],P[p][1]),e=at(day,P[p][2],P[p][3]);if(e>now)return{d,p,s,e,live:s<=now,day}}}return null}
 async function copy(u,label){try{await navigator.clipboard.writeText(u);toast('Αντιγράφηκε'+(label?': '+label:''))}catch(e){
- const ta=document.createElement('textarea');ta.value=u;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'Αντιγράφηκε':'Δεν επιτράπηκε η αντιγραφή')}}
+  const ta=document.createElement('textarea');ta.value=u;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'Αντιγράφηκε':'Δεν επιτράπηκε η αντιγραφή')}}
 function fmt(ms){const s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h} ώρ. ${m} λεπ.`:`${m}:${pad(x)}`}
 function chips(){$('chips').innerHTML=Object.keys(C).map(k=>`<button class="chip" aria-pressed="${k===cls}" data-c="${k}">${k}΄</button>`).join('')}
 function days(){$('days').innerHTML=D.map((n,i)=>`<button class="day" aria-pressed="${i===selDay}" data-d="${i}">${n}</button>`).join('')}
 function renderList(){
- const now=new Date(),today=schoolDay(now);
- $('dayTitle').textContent=`Πρόγραμμα ${cls}΄ τάξης`;
- $('list').innerHTML=P.map((t,p)=>{const l=lesson(cls,selDay,p);let c='';
-  if(selDay===today){const s=at(now,t[0],t[1]),e=at(now,t[2],t[3]);if(now>=e)c='past';else if(cur&&cur.p===p&&cur.d===today)c='cur'}
-  return `<li class="it ${c}"><div class="tm">${hm(t[0],t[1])}<small>έως ${hm(t[2],t[3])}</small></div><div class="nm"><span class="dot" style="background:${l.col}"></span>${esc(l.n)}<small>${esc(l.t)}</small></div><a class="btn go" href="${esc(l.u)}" target="_blank" rel="noopener" data-u="${esc(l.u)}">Μπες</a></li>`}).join('');
- const seen=new Map();seen.set(C[cls].t[0],{n:'Δάσκαλος/α τάξης',u:W+C[cls].t[1]});
- C[cls].w.join(' ').split(' ').forEach(k=>{if(k!=='T'&&!seen.has(S[k][1]))seen.set(S[k][1],{n:S[k][0],u:S[k][2]})});
- $('teachers').innerHTML=[...seen].map(([t,v])=>`<li class="it" style="grid-template-columns:minmax(0,1fr) auto auto"><div class="nm">${esc(t)}<small>${esc(v.n)}</small></div><button class="go" style="background:var(--blue2);color:var(--ink)" data-cp="${esc(v.u)}">Αντιγραφή</button><a class="btn go" href="${esc(v.u)}" target="_blank" rel="noopener" data-u="${esc(v.u)}">Μπες</a></li>`).join('')}
+  const now=new Date(),today=schoolDay(now);
+  $('dayTitle').textContent=`Πρόγραμμα ${cls}΄ τάξης`;
+  $('list').innerHTML=P.map((t,p)=>{const l=lesson(cls,selDay,p);let c='';
+    if(selDay===today){const e=at(now,t[2],t[3]);if(now>=e)c='past';else if(cur&&cur.p===p&&cur.d===today&&cur.day.toDateString()===now.toDateString())c='cur'}
+    return`<li class="it ${c}"><div class="tm">${hm(t[0],t[1])}<small>έως ${hm(t[2],t[3])}</small></div><div class="nm"><span class="dot" style="background:${l.col}"></span>${esc(l.n)}<small>${esc(l.t)}</small></div><a class="btn go2" href="${esc(l.u)}" target="_blank" rel="noopener" data-u="${esc(l.u)}">Μπες</a></li>`}).join('');
+  const seenT=new Map();seenT.set(C[cls].t[0],{n:'Δάσκαλος/α τάξης',u:W+C[cls].t[1]});
+  C[cls].w.join(' ').split(' ').forEach(k=>{if(k!=='T'&&!seenT.has(S[k][1]))seenT.set(S[k][1],{n:S[k][0],u:S[k][2]})});
+  $('teachers').innerHTML=[...seenT].map(([t,v])=>`<li class="it t2"><div class="nm">${esc(t)}<small>${esc(v.n)}</small></div><button class="cp" data-cp="${esc(v.u)}">Αντιγραφή</button><a class="btn go2" href="${esc(v.u)}" target="_blank" rel="noopener" data-u="${esc(v.u)}">Μπες</a></li>`).join('')}
 function tick(){
- if(!cls)return;const now=new Date();const n=findNow(now);cur=n;
- if(!n){$('nowSubj').textContent='—';return}
- const l=lesson(cls,n.d,n.p);
- const sameDay=n.day.toDateString()===now.toDateString();
- $('nowLbl').textContent=n.live?`Τώρα · ${n.p+1}η ώρα`:`Επόμενο · ${sameDay?'σήμερα':D[n.d]} ${hm(P[n.p][0],P[n.p][1])}`;
- $('nowSubj').textContent=l.n;$('nowTeach').textContent=l.t;
- const cd=$('nowCd');cd.classList.toggle('live',n.live);
- cd.textContent=n.live?`Σε εξέλιξη · τελειώνει σε ${fmt(n.e-now)}`:`Ξεκινά σε ${fmt(n.s-now)}`;
- $('joinBtn').href=l.u;$('joinBtn').dataset.u=l.u;
- // Alerts 5' before and at start
- if(notif&&sameDay){const mins=(n.s-now)/60000,key=n.day.toDateString()+n.p;
-  if(mins<=5&&mins>0&&!fired[key+'a']){fired[key+'a']=1;alertUser(`Σε 5 λεπτά: ${l.n}`,`${l.t} — πάτα για σύνδεση`,l.u)}
-  if(n.live&&(now-n.s)<60000&&!fired[key+'b']){fired[key+'b']=1;alertUser(`Ξεκίνησε: ${l.n}`,`${l.t} — πάτα για σύνδεση`,l.u)}}
- if(tick.lastP!==(n.d+'-'+n.p)){tick.lastP=n.d+'-'+n.p;renderList()}}
-let actx=null;
-function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[0,.25].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,actx.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+t+.2);o.connect(g).connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+.22)})}catch(e){}}
-function alertUser(title,body,u){
- const a=$('alert');a.textContent=title+' · '+body;a.classList.add('on');setTimeout(()=>a.classList.remove('on'),90000);beep();
- try{if(window.Notification&&Notification.permission==='granted'){const o={body,tag:'tlk',icon:'icon-192.png',badge:'icon-192.png',requireInteraction:true,vibrate:[200,100,200],data:{u}};
-  if(swReg)swReg.showNotification(title,o);else{const nt=new Notification(title,o);nt.onclick=()=>{window.focus();window.open(u,'_blank')}}}}catch(e){}}
-let swReg=null;
-try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(r=>{swReg=r}).catch(()=>{})}catch(e){}
-let deferred=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('instBtn').hidden=false});
-$('instBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('instBtn').hidden=true};
-function notifLabel(){$('notifBtn').textContent='Ειδοποιήσεις: '+(notif?'Ναι':'Όχι')}
+  const now=new Date(),n=findNow(now);cur=n;if(!n)return;
+  const l=lesson(cls,n.d,n.p),sameDay=n.day.toDateString()===now.toDateString();
+  const when=n.live?`Τώρα · ${n.p+1}η ώρα`:`Επόμενο · ${sameDay?'σήμερα':D[n.d]} ${hm(P[n.p][0],P[n.p][1])}`;
+  $('nowLbl').textContent=when;$('nowSubj').textContent=l.n;$('nowTeach').textContent=l.t;
+  const cd=$('nowCd');cd.classList.toggle('live',n.live);
+  cd.textContent=n.live?`Σε εξέλιξη · τελειώνει σε ${fmt(n.e-now)}`:`Ξεκινά σε ${fmt(n.s-now)}`;
+  $('joinBtn').href=l.u;$('joinBtn').dataset.u=l.u;
+  $('miniL').textContent=`${cls}΄ τάξη · ${when}`;$('miniT').textContent=l.n+(n.live?' · σε εξέλιξη':'');
+  if(notif&&sameDay){const mins=(n.s-now)/60000,key=n.day.toDateString()+n.p;
+    if(mins<=5&&mins>0&&!fired[key+'a']){fired[key+'a']=1;lessonAlert(`Σε 5 λεπτά: ${l.n}`,`${l.t} · πάτα για σύνδεση`,l.u)}
+    if(n.live&&(now-n.s)<60000&&!fired[key+'b']){fired[key+'b']=1;lessonAlert(`Ξεκίνησε: ${l.n}`,`${l.t} · πάτα για σύνδεση`,l.u)}}
+  const key2=n.d+'-'+n.p+cls;if(tick.last!==key2){tick.last=key2;renderList()}}
+function lessonAlert(title,body,u){const a=$('alert');a.textContent=title+' · '+body;a.classList.add('on');setTimeout(()=>a.classList.remove('on'),90000);beep();sysNotify(title,body,u)}
 document.addEventListener('click',e=>{
- const ch=e.target.closest('[data-c]');if(ch){cls=ch.dataset.c;st.set('cls',cls);chips();tick.lastP=null;tick();renderList();return}
- const dy=e.target.closest('[data-d]');if(dy){selDay=+dy.dataset.d;days();renderList();return}
- const cp=e.target.closest('[data-cp]');if(cp){copy(cp.dataset.cp);return}
- const go=e.target.closest('[data-u]');if(go){copy(go.dataset.u)}});
-$('copyBtn').onclick=()=>copy($('joinBtn').dataset.u||'', $('nowSubj').textContent);
-$('notifBtn').onclick=async()=>{notif=!notif;st.set('notif',notif);notifLabel();
- if(notif){beep();try{if(window.Notification&&Notification.permission==='default')await Notification.requestPermission()}catch(e){}
-  const ok=window.Notification&&Notification.permission==='granted';toast(ok?'Θα ειδοποιηθείς 5΄ πριν από κάθε ώρα':'Ειδοποίηση με ήχο & μήνυμα εδώ (5΄ πριν)')}};
+  const ch=e.target.closest('[data-c]');if(ch){cls=ch.dataset.c;st.set('cls',cls);chips();tick.last=null;tick();renderList();return}
+  const dy=e.target.closest('[data-d]');if(dy){selDay=+dy.dataset.d;days();renderList();return}
+  const cp=e.target.closest('[data-cp]');if(cp){copy(cp.dataset.cp);return}
+  const go=e.target.closest('[data-u]');if(go){copy(go.dataset.u)}});
+$('copyBtn').onclick=()=>copy($('joinBtn').dataset.u||'',$('nowSubj').textContent);
+
+/* ---------- εκκίνηση ---------- */
 const t0=schoolDay(new Date());selDay=t0<0?0:t0;
-if(!cls||!C[cls])cls='Α';
-chips();days();notifLabel();tick();renderList();setInterval(tick,1000);
+chips();days();notifLabel();tick();renderList();route();
+setInterval(tick,1000);
+loadWx();setInterval(loadWx,15*60000);
+loadAnn();setInterval(loadAnn,3*60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadAnn();if(!$('v-anakoinoseis').hidden)markSeen()}});
 }
 </script>
 </body>

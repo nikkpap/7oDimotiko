@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Διαχείριση ανακοινώσεων · 7ο Δημοτικό</title>
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1d4ed8">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7ff,#0b1226);--card:light-dark(#fff,#131d3a);--ink:light-dark(#0f172a,#e8eeff);--mute:light-dark(#55617a,#9aa8c9);--blue:#1d4ed8;--blue2:light-dark(#dbe6ff,#1c2b57);--yel:#facc15;--red:#b91c1c;--line:light-dark(#e2e8f5,#24315a);--fld:light-dark(#f8faff,#0f1830)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px}
+header{background:var(--blue);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 16px}
+header .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:22px;margin:0;line-height:1.15}
+header a{color:#fff;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-top:16px}
+.card h2{font-size:20px;margin:0 0 10px}
+ol{padding-left:22px;margin:8px 0}li{margin:4px 0}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+input,textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--fld);border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px}
+textarea{min-height:150px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--yel);outline-offset:1px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
+.ck{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:700}.ck input{width:22px;height:22px;min-height:0}
+button,a.btn{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:14px;min-height:46px;padding:10px 16px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.pri{background:var(--yel);color:#1e1b0a}.sec{background:var(--blue2);color:var(--ink)}.dan{background:var(--red);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.bar>*{flex:1 1 160px}
+.tpl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.tpl button{font-size:14px;min-height:40px;padding:6px 12px;background:var(--blue2);color:var(--ink)}
+.it{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:12px;margin-top:10px}
+.it h3{margin:4px 0;font-size:17px}.it .m{font-size:13px;color:var(--mute);font-weight:700}
+.it p{margin:4px 0 0;font-size:14px;white-space:pre-line;max-height:4.5em;overflow:hidden}
+.it .bar>*{flex:1 1 110px;min-height:40px;font-size:14px}
+.off{opacity:.55}
+.msg{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:700;display:none}
+.msg.on{display:block}.msg.ok{background:light-dark(#dcfce7,#0f3a22);color:light-dark(#14532d,#bbf7d0)}.msg.err{background:light-dark(#fee2e2,#4a1414);color:light-dark(#7f1d1d,#fecaca)}
+small{color:var(--mute)}
+code{background:var(--blue2);padding:1px 6px;border-radius:6px}
+footer{color:var(--mute);font-size:13px;padding:24px 0 40px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Διαχείριση ανακοινώσεων</h1><a href="./#anakoinoseis">← Στη σελίδα</a></div></header>
+<main class="wrap">
+
+<section class="card" id="login">
+  <h2>Βήμα 1 · Σύνδεση με GitHub (μία φορά σε κάθε συσκευή)</h2>
+  <ol>
+    <li>Άνοιξε το <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → νέο Fine-grained token</a>.</li>
+    <li><b>Token name:</b> <code>Ανακοινώσεις 7ο</code> · <b>Expiration:</b> 1 χρόνος (Custom).</li>
+    <li><b>Repository access:</b> Only select repositories → <code>7oDimotiko</code>.</li>
+    <li><b>Permissions → Repository permissions → Contents:</b> <code>Read and write</code>.</li>
+    <li>Πάτα <b>Generate token</b>, αντέγραψε τον κωδικό (αρχίζει με <code>github_pat_</code>) και επικόλλησέ τον εδώ.</li>
+  </ol>
+  <label for="tok">Κωδικός (token)</label>
+  <input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+  <div class="bar"><button class="pri" id="loginBtn">Σύνδεση</button></div>
+  <small>Ο κωδικός μένει μόνο σε αυτή τη συσκευή. Μην τον στείλεις σε κανέναν.</small>
+  <div class="msg" id="loginMsg"></div>
+</section>
+
+<div id="app" hidden>
+<section class="card" id="form">
+  <h2 id="formTitle">Νέα ανακοίνωση</h2>
+  <div>Γρήγορα πρότυπα:</div>
+  <div class="tpl">
+    <button data-tpl="closed">Κλειστά σχολεία (παγετός)</button>
+    <button data-tpl="snow">Κλειστά σχολεία (χιόνι)</button>
+    <button data-tpl="remote">Τηλεκπαίδευση σήμερα</button>
+    <button data-tpl="late">Καθυστερημένη έναρξη</button>
+  </div>
+  <label for="f-title">Τίτλος *</label>
+  <input id="f-title" maxlength="140">
+  <label for="f-body">Κείμενο *</label>
+  <textarea id="f-body"></textarea>
+  <div class="g2">
+    <div><label for="f-level">Τύπος</label><select id="f-level"><option value="urgent">Σημαντικό (κόκκινο)</option><option value="info" selected>Ενημέρωση (μπλε)</option><option value="ok">Καλά νέα (πράσινο)</option></select></div>
+    <div><label for="f-source">Πηγή</label><input id="f-source" placeholder="π.χ. Δήμος Εορδαίας, Σχολείο"></div>
+    <div><label for="f-date">Ημερομηνία</label><input id="f-date" type="date"></div>
+    <div><label for="f-exp">Λήξη (κρύβεται μετά)</label><input id="f-exp" type="date"></div>
+  </div>
+  <label for="f-link">Σύνδεσμος (προαιρετικό)</label>
+  <input id="f-link" type="url" placeholder="https://...">
+  <label class="ck"><input type="checkbox" id="f-pin"> Καρφίτσωμα στην κορυφή</label>
+  <div class="bar"><button class="pri" id="saveBtn">Δημοσίευση</button><button class="sec" id="cancelBtn" hidden>Ακύρωση</button></div>
+  <div class="msg" id="msg"></div>
+</section>
+
+<section class="card">
+  <h2>Ανακοινώσεις (<span id="cnt">0</span>)</h2>
+  <small>Οι ληγμένες φαίνονται αχνές· οι γονείς δεν τις βλέπουν.</small>
+  <div id="items"></div>
+  <div class="bar"><button class="sec" id="reloadBtn">Ανανέωση</button><button class="sec" id="logoutBtn">Αποσύνδεση από αυτή τη συσκευή</button></div>
+</section>
+</div>
+</main>
+<footer class="wrap">Έκδοση 2.0.0 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM</footer>
+
+<script>
+{
+const OWNER='nikkpap',REPO='7oDimotiko',PATH='announcements.json',BR='main';
+const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV={urgent:['Σημαντικό','#b91c1c'],info:['Ενημέρωση','#1d4ed8'],ok:['Καλά νέα','#15803d']};
+let token='';try{token=localStorage.getItem('tlk_gh')||''}catch(e){}
+let data={items:[]},editId=null;
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>ymd(new Date());
+const tomorrow=()=>{const d=new Date();d.setDate(d.getDate()+1);return d};
+const grDate=d=>d.toLocaleDateString('el-GR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function pd(s){const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+function alive(a){const e=pd(a.expires);if(!e)return true;e.setHours(23,59,59);return new Date()<=e}
+const b64e=s=>btoa(unescape(encodeURIComponent(s)));
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
+function show(el,t,ok){const m=$(el);m.textContent=t;m.className='msg on '+(ok?'ok':'err')}
+async function gh(method,body){const r=await fetch(API+(method==='GET'?'?ref='+BR+'&t='+Date.now():''),{method,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
+  if(!r.ok){let t='';try{t=(await r.json()).message}catch(e){}const err=new Error(t||('HTTP '+r.status));err.status=r.status;throw err}return r.json()}
+async function load(){const j=await gh('GET');data=JSON.parse(b64d(j.content));if(Array.isArray(data))data={items:data};data.items=data.items||[];return j.sha}
+async function commit(mutate,message){
+  for(let i=0;i<2;i++){try{const sha=await load();mutate(data);data.updated=new Date().toISOString();
+      await gh('PUT',{message,branch:BR,sha,content:b64e(JSON.stringify(data,null,2)+'\n')});render();return true}
+    catch(e){if(e.status===409&&i===0)continue;throw e}}}
+function render(){
+  const list=[...data.items].sort((a,b)=>(!!b.pinned-!!a.pinned)||String(b.date).localeCompare(String(a.date)));
+  $('cnt').textContent=list.length;
+  $('items').innerHTML=list.length?list.map(a=>{const lv=LV[a.level]||LV.info;return`<div class="it ${alive(a)?'':'off'}" style="--c:${lv[1]}"><div class="m">${lv[0]} · ${esc(a.date)}${a.expires?' · λήγει '+esc(a.expires):''}${a.pinned?' · καρφιτσωμένο':''}${alive(a)?'':' · ΕΛΗΞΕ'}</div><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p><div class="bar"><button class="sec" data-ed="${esc(a.id)}">Επεξεργασία</button><button class="sec" data-pin="${esc(a.id)}">${a.pinned?'Ξεκαρφίτσωμα':'Καρφίτσωμα'}</button><button class="dan" data-del="${esc(a.id)}">Διαγραφή</button></div></div>`}).join(''):'<p><small>Καμία ανακοίνωση ακόμα.</small></p>'}
+function fill(a){$('f-title').value=a.title||'';$('f-body').value=a.body||'';$('f-level').value=a.level||'info';$('f-source').value=a.source||'';$('f-date').value=a.date||today();$('f-exp').value=a.expires||'';$('f-link').value=a.link||'';$('f-pin').checked=!!a.pinned}
+function resetForm(){editId=null;fill({});$('formTitle').textContent='Νέα ανακοίνωση';$('saveBtn').textContent='Δημοσίευση';$('cancelBtn').hidden=true}
+const TPL={
+ closed:()=>{const t=tomorrow(),d=grDate(t);return{title:`Κλειστά τα σχολεία ${d}`,body:`Λόγω πρόβλεψης ισχυρού παγετού, αναστέλλεται τη ${d} η λειτουργία όλων των σχολικών μονάδων Πρωτοβάθμιας και Δευτεροβάθμιας Εκπαίδευσης του Δήμου Εορδαίας.`,level:'urgent',source:'Δήμος Εορδαίας',date:today(),expires:ymd(t),pinned:true}},
+ snow:()=>{const t=tomorrow(),d=grDate(t);return{title:`Κλειστά τα σχολεία ${d} λόγω χιονόπτωσης`,body:`Λόγω χιονόπτωσης, αναστέλλεται τη ${d} η λειτουργία των σχολικών μονάδων του Δήμου Εορδαίας.`,level:'urgent',source:'Δήμος Εορδαίας',date:today(),expires:ymd(t),pinned:true}},
+ remote:()=>({title:'Τηλεκπαίδευση σήμερα',body:'Τα μαθήματα γίνονται σήμερα με τηλεκπαίδευση, σύμφωνα με το πρόγραμμα. Μπείτε από την καρτέλα «Τηλεκπαίδευση» και πατήστε «Σύνδεση».',level:'info',source:'7ο Δημοτικό Πτολεμαΐδας',date:today(),expires:today(),pinned:true}),
+ late:()=>({title:'Καθυστερημένη έναρξη μαθημάτων',body:'Λόγω παγετού τα σχολεία θα ανοίξουν σήμερα στις 10:00.',level:'urgent',source:'Δήμος Εορδαίας',date:today(),expires:today(),pinned:true})};
+async function enter(){$('login').hidden=true;$('app').hidden=false;resetForm();try{await load();render()}catch(e){show('msg','Σφάλμα φόρτωσης: '+e.message,false)}}
+$('loginBtn').onclick=async()=>{token=$('tok').value.trim();if(!token){show('loginMsg','Επικόλλησε τον κωδικό πρώτα.',false);return}
+  $('loginBtn').disabled=true;show('loginMsg','Έλεγχος…',true);
+  try{await load();try{localStorage.setItem('tlk_gh',token)}catch(e){}await enter()}
+  catch(e){show('loginMsg',e.status===401?'Λάθος ή ληγμένος κωδικός.':e.status===404?'Ο κωδικός δεν έχει πρόσβαση στο 7oDimotiko (βήμα 3).':'Σφάλμα: '+e.message,false)}
+  $('loginBtn').disabled=false};
+$('logoutBtn').onclick=()=>{try{localStorage.removeItem('tlk_gh')}catch(e){}token='';$('tok').value='';$('app').hidden=true;$('login').hidden=false};
+$('reloadBtn').onclick=async()=>{try{await load();render();show('msg','Ανανεώθηκε.',true)}catch(e){show('msg','Σφάλμα: '+e.message,false)}};
+$('cancelBtn').onclick=resetForm;
+$('saveBtn').onclick=async()=>{
+  const a={title:$('f-title').value.trim(),body:$('f-body').value.trim(),level:$('f-level').value,source:$('f-source').value.trim(),date:$('f-date').value||today(),expires:$('f-exp').value||'',link:$('f-link').value.trim(),pinned:$('f-pin').checked};
+  if(!a.title||!a.body){show('msg','Συμπλήρωσε τίτλο και κείμενο.',false);return}
+  if(a.link&&!/^https?:\/\//i.test(a.link)){show('msg','Ο σύνδεσμος πρέπει να αρχίζει με https://',false);return}
+  if(a.expires&&a.expires<a.date){show('msg','Η λήξη είναι πριν από την ημερομηνία.',false);return}
+  const btn=$('saveBtn');btn.disabled=true;show('msg','Αποθήκευση…',true);
+  try{const id=editId;
+    if(id)await commit(d=>{const i=d.items.findIndex(x=>x.id===id);if(i>=0)d.items[i]={...d.items[i],...a}},'Ανακοίνωση: επεξεργασία «'+a.title+'»');
+    else await commit(d=>{d.items.push({id:'a'+Date.now(),...a})},'Ανακοίνωση: νέα «'+a.title+'»');
+    resetForm();show('msg','Δημοσιεύτηκε! Οι γονείς τη βλέπουν σε λίγα δευτερόλεπτα.',true)}
+  catch(e){show('msg','Δεν αποθηκεύτηκε: '+e.message,false)}
+  btn.disabled=false};
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-tpl]');if(t){fill(TPL[t.dataset.tpl]());return}
+  const ed=e.target.closest('[data-ed]');if(ed){const a=data.items.find(x=>x.id===ed.dataset.ed);if(!a)return;editId=a.id;fill(a);$('formTitle').textContent='Επεξεργασία ανακοίνωσης';$('saveBtn').textContent='Αποθήκευση αλλαγών';$('cancelBtn').hidden=false;$('form').scrollIntoView({behavior:'smooth'});return}
+  const pn=e.target.closest('[data-pin]');if(pn){const id=pn.dataset.pin;pn.disabled=true;try{await commit(d=>{const a=d.items.find(x=>x.id===id);if(a)a.pinned=!a.pinned},'Ανακοίνωση: καρφίτσωμα');show('msg','Έγινε.',true)}catch(er){show('msg','Σφάλμα: '+er.message,false)}return}
+  const dl=e.target.closest('[data-del]');if(dl){if(dl.dataset.sure!=='1'){dl.dataset.sure='1';dl.textContent='Σίγουρα; Πάτα ξανά';setTimeout(()=>{dl.dataset.sure='';dl.textContent='Διαγραφή'},4000);return}
+    const id=dl.dataset.del;dl.disabled=true;try{await commit(d=>{d.items=d.items.filter(x=>x.id!==id)},'Ανακοίνωση: διαγραφή');if(editId===id)resetForm();show('msg','Διαγράφηκε.',true)}catch(er){show('msg','Σφάλμα: '+er.message,false)}}});
+if(token)enter();else resetForm();
+}
+</script>
+</body>
+</html>
