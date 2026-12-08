@@ -6,12 +6,14 @@ https://nikkpap.github.io/7oDimotiko/
 • Βάζεις / αλλάζεις / σβήνεις ανακοινώσεις με live προεπισκόπηση (σαν κινητό)
 • Ανεβάζεις PDF (πρόγραμμα τηλεκπαίδευσης, έγγραφα) με drag & drop
 • Κάθε αλλαγή ανεβαίνει αυτόματα στο site (GitHub)
+• Επεξεργασία προγράμματος, εκπαιδευτικών/συνδέσμων, μαθημάτων και εισαγωγή όλου του προγράμματος από Excel
+• Μένει στο tray, εγκαθίσταται μόνο του με συντόμευση στην επιφάνεια εργασίας
 • Εγκαθιστά μόνο του ό,τι χρειάζεται και ενημερώνεται μόνο του
 
 Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM
 """
 APP_NAME = "SchoolBoard"
-APP_VERSION = "1.0.1"
+APP_VERSION = "1.1.0"
 OWNER, REPO, BRANCH = "nikkpap", "7oDimotiko", "main"
 SITE = "https://nikkpap.github.io/7oDimotiko/"
 TOKEN_URL = "https://github.com/settings/personal-access-tokens/new"
@@ -41,6 +43,10 @@ def ensure_deps():
         from PyQt6 import QtWebEngineWidgets  # noqa: F401
     except Exception:
         need.append("PyQt6-WebEngine")
+    try:
+        import openpyxl  # noqa: F401
+    except ImportError:
+        need.append("openpyxl")
     if not need:
         return
     result = {"done": False, "ok": True, "err": ""}
@@ -101,7 +107,8 @@ from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QTabWidget, QSplitter, QListWidget, QListWidgetItem, QVBoxLayout,
     QHBoxLayout, QFormLayout, QLabel, QLineEdit, QPlainTextEdit, QComboBox, QDateEdit, QCheckBox, QPushButton,
     QMessageBox, QFileDialog, QTableWidget, QTableWidgetItem, QHeaderView, QDialog, QDialogButtonBox, QFrame,
-    QTextBrowser, QGroupBox, QStatusBar, QAbstractItemView, QToolBar, QSizePolicy)
+    QTextBrowser, QGroupBox, QStatusBar, QAbstractItemView, QToolBar, QSizePolicy, QSystemTrayIcon, QMenu, QInputDialog)
+from PyQt6.QtNetwork import QLocalServer, QLocalSocket
 
 try:
     from PyQt6.QtWebEngineWidgets import QWebEngineView
@@ -403,6 +410,438 @@ class UploadDialog(QDialog):
         self.accept()
 
 
+
+
+# ════════════════════════ 9. Πρόγραμμα: Excel / βοηθητικά ════════════════════════
+PALETTE = ["#2563eb", "#7c3aed", "#059669", "#b45309", "#0d9488", "#0284c7", "#a16207", "#be185d", "#65a30d",
+           "#475569", "#dc2626", "#0891b2", "#16a34a", "#9333ea", "#ea580c", "#db2777", "#ca8a04", "#4f46e5"]
+HOMEROOM_LABEL = "Μάθημα τάξης"
+
+
+def norm_txt(s):
+    s = unicodedata.normalize("NFD", str(s or "").strip().lower())
+    return "".join(c for c in s if unicodedata.category(c) != "Mn").replace("ς", "σ")
+
+
+def tmatch(sch, txt):
+    """Βρίσκει εκπαιδευτικό από όνομα / επώνυμο / κωδικό. Επιστρέφει id ή None."""
+    n = norm_txt(txt)
+    if not n:
+        return None
+    ts = sch.get("teachers", [])
+    for t in ts:
+        if n in (norm_txt(t["name"]), norm_txt(t["id"])):
+            return t["id"]
+    sur = [t for t in ts if norm_txt(t["name"]).split()[-1:] == [n] or n in norm_txt(t["name"]).split()]
+    if len(sur) == 1:
+        return sur[0]["id"]
+    part = [t for t in ts if n in norm_txt(t["name"])]
+    return part[0]["id"] if len(part) == 1 else None
+
+
+def tname(sch, tid):
+    return next((t["name"] for t in sch.get("teachers", []) if t["id"] == tid), "")
+
+
+def scol(sch, s):
+    return next((x["color"] for x in sch.get("subjects", []) if x["name"] == s), "#94a3b8" if not s else "#1d4ed8")
+
+
+def cell_of(sch, c, d, p):
+    k = sch["classes"][c]
+    g = k.setdefault("grid", [])
+    while len(g) <= d:
+        g.append([])
+    while len(g[d]) <= p:
+        g[d].append({"s": "", "t": k["homeroom"]})
+    x = g[d][p]
+    if not x.get("t"):
+        x["t"] = k["homeroom"]
+    return x
+
+
+def normalize_sch(sch):
+    sch.setdefault("days", ["Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή"])
+    sch.setdefault("periods", [])
+    sch.setdefault("teachers", [])
+    sch.setdefault("subjects", [])
+    sch.setdefault("classes", {})
+    sch["order"] = [c for c in sch.get("order", []) if c in sch["classes"]] + [c for c in sch["classes"] if c not in sch.get("order", [])]
+    for c in sch["order"]:
+        for d in range(len(sch["days"])):
+            for p in range(len(sch["periods"])):
+                cell_of(sch, c, d, p)
+        k = sch["classes"][c]
+        k["grid"] = [row[:len(sch["periods"])] for row in k["grid"][:len(sch["days"])]]
+    return sch
+
+
+def hhmm(v):
+    if v is None:
+        return ""
+    if isinstance(v, (datetime.time, datetime.datetime)):
+        return v.strftime("%H:%M")
+    m = re.search(r"(\d{1,2})[:.](\d{2})", str(v))
+    return f"{int(m.group(1)):02d}:{m.group(2)}" if m else ""
+
+
+def export_excel(path, sch):
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
+    wb = Workbook()
+    bold = Font(bold=True)
+    head = PatternFill("solid", fgColor="DBE6FF")
+    thin = Side(style="thin", color="C7D2E8")
+    box = Border(left=thin, right=thin, top=thin, bottom=thin)
+    wrap = Alignment(wrap_text=True, vertical="center", horizontal="center")
+    ws = wb.active
+    ws.title = "Οδηγίες"
+    for i, line in enumerate([
+            "ΟΔΗΓΙΕΣ — Πρόγραμμα τηλεκπαίδευσης για το SchoolBoard",
+            "1. Φύλλο «Εκπαιδευτικοί»: ένας εκπαιδευτικός ανά γραμμή (Ονοματεπώνυμο, Ρόλος, Σύνδεσμος Webex). Τον «Κωδικό» μπορείς να τον αφήσεις κενό.",
+            "2. Φύλλο «Μαθήματα»: όλα τα μαθήματα και (προαιρετικά) χρώμα σε μορφή #RRGGBB.",
+            "3. Φύλλο «Ώρες»: οι διδακτικές ώρες με Έναρξη και Λήξη (π.χ. 08:15 και 08:45).",
+            "4. Ένα φύλλο ανά τάξη με όνομα «Τάξη Α», «Τάξη Β» κ.λπ. Στο B1 ο/η δάσκαλος/α της τάξης.",
+            "   Σε κάθε κελί γράψε:  Μάθημα   ή   Μάθημα / Επώνυμο εκπαιδευτικού",
+            "   π.χ.  «Γλώσσα»  (τη διδάσκει ο/η δάσκαλος/α της τάξης)  ή  «Αγγλικά / Λιάκου».",
+            "   Κενό κελί = «Μάθημα τάξης» με τον/τη δάσκαλο/α της τάξης.",
+            "5. Αποθήκευσε και στο SchoolBoard πάτα «Εισαγωγή από Excel…». Θα δεις σύνοψη πριν εφαρμοστεί.",
+            "", CREDIT]):
+        ws.cell(row=i + 1, column=1, value=line).font = Font(bold=(i == 0), size=13 if i == 0 else 11)
+    ws.column_dimensions["A"].width = 130
+
+    wt = wb.create_sheet("Εκπαιδευτικοί")
+    for j, h in enumerate(["Κωδικός", "Ονοματεπώνυμο", "Ρόλος", "Σύνδεσμος Webex"], 1):
+        c = wt.cell(row=1, column=j, value=h)
+        c.font, c.fill, c.border = bold, head, box
+    for i, t in enumerate(sch.get("teachers", []), 2):
+        for j, v in enumerate([t["id"], t["name"], t.get("role", ""), t.get("link", "")], 1):
+            wt.cell(row=i, column=j, value=v).border = box
+    for col, w in zip("ABCD", (16, 30, 24, 55)):
+        wt.column_dimensions[col].width = w
+
+    wsj = wb.create_sheet("Μαθήματα")
+    for j, h in enumerate(["Μάθημα", "Χρώμα"], 1):
+        c = wsj.cell(row=1, column=j, value=h)
+        c.font, c.fill, c.border = bold, head, box
+    for i, s in enumerate(sch.get("subjects", []), 2):
+        wsj.cell(row=i, column=1, value=s["name"]).border = box
+        c = wsj.cell(row=i, column=2, value=s["color"])
+        c.border = box
+        c.fill = PatternFill("solid", fgColor=s["color"].lstrip("#").upper())
+        c.font = Font(color="FFFFFF", bold=True)
+    wsj.column_dimensions["A"].width = 32
+    wsj.column_dimensions["B"].width = 12
+
+    wh = wb.create_sheet("Ώρες")
+    for j, h in enumerate(["Ώρα", "Έναρξη", "Λήξη"], 1):
+        c = wh.cell(row=1, column=j, value=h)
+        c.font, c.fill, c.border = bold, head, box
+    for i, (a, b) in enumerate(sch.get("periods", []), 2):
+        for j, v in enumerate([f"{i-1}η", a, b], 1):
+            wh.cell(row=i, column=j, value=v).border = box
+
+    for cname in sch.get("order", []):
+        k = sch["classes"][cname]
+        w = wb.create_sheet(f"Τάξη {cname}"[:31])
+        w["A1"] = "Δάσκαλος/α τάξης:"
+        w["A1"].font = bold
+        w["B1"] = tname(sch, k["homeroom"])
+        w["B1"].font = Font(bold=True, color="1D4ED8")
+        w.cell(row=3, column=1, value="Ώρα").font = bold
+        for j, dn in enumerate(sch["days"], 2):
+            c = w.cell(row=3, column=j, value=dn)
+            c.font, c.fill, c.border, c.alignment = bold, head, box, wrap
+        for p, (a, b) in enumerate(sch["periods"]):
+            c = w.cell(row=4 + p, column=1, value=f"{p+1}η\n{a}-{b}")
+            c.font, c.border, c.alignment = bold, box, wrap
+            for d in range(len(sch["days"])):
+                x = cell_of(sch, cname, d, p)
+                if x["t"] == k["homeroom"]:
+                    v = x["s"]
+                else:
+                    v = f"{x['s'] or HOMEROOM_LABEL} / {tname(sch, x['t']).split()[-1] if tname(sch, x['t']) else x['t']}"
+                c = w.cell(row=4 + p, column=2 + d, value=v)
+                c.border, c.alignment = box, wrap
+                if x["s"]:
+                    c.fill = PatternFill("solid", fgColor=scol(sch, x["s"]).lstrip("#").upper())
+                    c.font = Font(color="FFFFFF", bold=True)
+            w.row_dimensions[4 + p].height = 36
+        w.column_dimensions["A"].width = 14
+        for j in range(len(sch["days"])):
+            w.column_dimensions[chr(66 + j)].width = 24
+    wb.save(path)
+
+
+def import_excel(path, base):
+    """Διαβάζει πλήρες πρόγραμμα από Excel. Επιστρέφει (νέο πρόγραμμα, σύνοψη, προειδοποιήσεις) ή σηκώνει ValueError."""
+    from openpyxl import load_workbook
+    wb = load_workbook(path, data_only=True)
+    errs, warns = [], []
+    sch = {"year": base.get("year", ""), "source": base.get("source", ""), "days": list(base.get("days") or ["Δευτέρα", "Τρίτη", "Τετάρτη", "Πέμπτη", "Παρασκευή"]),
+           "periods": [], "teachers": [], "subjects": [], "classes": {}, "order": []}
+    names = {norm_txt(n): n for n in wb.sheetnames}
+
+    def sheet(title):
+        return wb[names[norm_txt(title)]] if norm_txt(title) in names else None
+
+    wt = sheet("Εκπαιδευτικοί")
+    if wt is None:
+        raise ValueError("Λείπει το φύλλο «Εκπαιδευτικοί». Κάνε πρώτα «Εξαγωγή σε Excel» για να πάρεις το πρότυπο.")
+    used = set()
+    for r in wt.iter_rows(min_row=2, values_only=True):
+        r = list(r) + [None] * 4
+        tid, name, role, link = [str(v).strip() if v is not None else "" for v in r[:4]]
+        if not name:
+            continue
+        tid = tid or slug(name, 30)
+        while tid in used:
+            tid += "x"
+        used.add(tid)
+        if link and not re.match(r"https?://", link):
+            warns.append(f"Εκπαιδευτικός «{name}»: ο σύνδεσμος δεν αρχίζει με https://")
+        if not link:
+            warns.append(f"Εκπαιδευτικός «{name}»: χωρίς σύνδεσμο Webex")
+        sch["teachers"].append({"id": tid, "name": name, "role": role, "link": link})
+    if not sch["teachers"]:
+        raise ValueError("Το φύλλο «Εκπαιδευτικοί» είναι άδειο.")
+
+    ws = sheet("Μαθήματα")
+    if ws is not None:
+        for r in ws.iter_rows(min_row=2, values_only=True):
+            r = list(r) + [None, None]
+            n = str(r[0]).strip() if r[0] else ""
+            if not n or n == HOMEROOM_LABEL:
+                continue
+            col = str(r[1]).strip() if r[1] else ""
+            if not re.match(r"^#[0-9a-fA-F]{6}$", col):
+                col = PALETTE[len(sch["subjects"]) % len(PALETTE)]
+            sch["subjects"].append({"name": n, "color": col})
+    else:
+        sch["subjects"] = [dict(x) for x in base.get("subjects", [])]
+
+    wh = sheet("Ώρες")
+    if wh is not None:
+        for r in wh.iter_rows(min_row=2, values_only=True):
+            r = list(r) + [None] * 3
+            a, b = hhmm(r[1]), hhmm(r[2])
+            if a and b:
+                sch["periods"].append([a, b])
+    if not sch["periods"]:
+        sch["periods"] = [list(x) for x in base.get("periods", [])]
+    if not sch["periods"]:
+        raise ValueError("Δεν βρέθηκαν ώρες (φύλλο «Ώρες»).")
+
+    for title in wb.sheetnames:
+        m = re.match(r"^\s*Τάξη\s+(.+?)\s*$", title, re.I)
+        if not m:
+            continue
+        cname = m.group(1).replace("΄", "").replace("'", "").strip()
+        w = wb[title]
+        hr = tmatch(sch, w["B1"].value)
+        if not hr:
+            errs.append(f"{title}: δεν βρέθηκε ο/η δάσκαλος/α τάξης «{w['B1'].value or ''}» στο φύλλο «Εκπαιδευτικοί».")
+            continue
+        grid = []
+        for d in range(len(sch["days"])):
+            row = []
+            for p in range(len(sch["periods"])):
+                v = w.cell(row=4 + p, column=2 + d).value
+                v = str(v).strip() if v is not None else ""
+                s, t = v, hr
+                if "/" in v:
+                    a, b = v.rsplit("/", 1)
+                    tt = tmatch(sch, b)
+                    if tt:
+                        s, t = a.strip(), tt
+                    else:
+                        errs.append(f"{title}, {sch['days'][d]} {p+1}η ώρα: άγνωστος εκπαιδευτικός «{b.strip()}».")
+                if s == HOMEROOM_LABEL:
+                    s = ""
+                if s and not any(x["name"] == s for x in sch["subjects"]):
+                    sch["subjects"].append({"name": s, "color": PALETTE[len(sch["subjects"]) % len(PALETTE)]})
+                    warns.append(f"Νέο μάθημα «{s}» (από {title}) — προστέθηκε αυτόματα.")
+                row.append({"s": s, "t": t})
+            grid.append(row)
+        sch["classes"][cname] = {"homeroom": hr, "grid": grid}
+        sch["order"].append(cname)
+    if not sch["order"]:
+        errs.append("Δεν βρέθηκε κανένα φύλλο τάξης (π.χ. «Τάξη Α»).")
+    if errs:
+        raise ValueError("\n".join(errs[:25]) + (f"\n… και άλλα {len(errs)-25}" if len(errs) > 25 else ""))
+    hours = sum(1 for c in sch["order"] for row in sch["classes"][c]["grid"] for _ in row)
+    summary = (f"Τάξεις: {', '.join(c + '΄' for c in sch['order'])}\nΕκπαιδευτικοί: {len(sch['teachers'])}\n"
+               f"Μαθήματα: {len(sch['subjects'])}\nΏρες/ημέρα: {len(sch['periods'])}\nΣύνολο ωρών εβδομάδας: {hours}")
+    return normalize_sch(sch), summary, warns
+
+
+# ════════════════════════ 10. Διάλογοι προγράμματος ════════════════════════
+class CellDialog(QDialog):
+    def __init__(self, parent, sch, cname, d, p):
+        super().__init__(parent)
+        self.sch = sch
+        k = sch["classes"][cname]
+        x = cell_of(sch, cname, d, p)
+        a, b = sch["periods"][p]
+        self.setWindowTitle("Αλλαγή ώρας")
+        self.setMinimumWidth(460)
+        f = QFormLayout(self)
+        f.addRow(QLabel(f"<b style='font-size:12pt'>{html.escape(cname)}΄ τάξη · {html.escape(sch['days'][d])} · {p+1}η ώρα ({a}–{b})</b>"))
+        self.subj = QComboBox()
+        self.subj.setEditable(True)
+        self.subj.addItem(HOMEROOM_LABEL)
+        for s in sch["subjects"]:
+            self.subj.addItem(s["name"])
+        self.subj.setCurrentText(x["s"] or HOMEROOM_LABEL)
+        self.teacher = QComboBox()
+        for t in sch["teachers"]:
+            self.teacher.addItem(f"{t['name']}  ({t.get('role','')})", t["id"])
+        i = self.teacher.findData(x["t"] or k["homeroom"])
+        self.teacher.setCurrentIndex(max(i, 0))
+        self.homeroom = k["homeroom"]
+        self.subj.currentTextChanged.connect(self._auto_teacher)
+        f.addRow("Μάθημα:", self.subj)
+        f.addRow("Εκπαιδευτικός:", self.teacher)
+        f.addRow(QLabel("<small>Αν διαλέξεις μάθημα ειδικότητας, επιλέγεται αυτόματα ο/η εκπαιδευτικός του.</small>"))
+        bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        bb.button(QDialogButtonBox.StandardButton.Ok).setText("Εφαρμογή")
+        bb.button(QDialogButtonBox.StandardButton.Cancel).setText("Ακύρωση")
+        bb.accepted.connect(self.accept)
+        bb.rejected.connect(self.reject)
+        f.addRow(bb)
+
+    def _auto_teacher(self, s):
+        n = norm_txt(s)
+        for t in self.sch["teachers"]:
+            if n and norm_txt(t.get("role", "")) == n:
+                self.teacher.setCurrentIndex(self.teacher.findData(t["id"]))
+                return
+        if s in ("", HOMEROOM_LABEL) or not any(norm_txt(t.get("role", "")) == n for t in self.sch["teachers"]):
+            if s in ("", HOMEROOM_LABEL):
+                self.teacher.setCurrentIndex(self.teacher.findData(self.homeroom))
+
+    def value(self):
+        s = self.subj.currentText().strip()
+        return {"s": "" if s in ("", HOMEROOM_LABEL) else s, "t": self.teacher.currentData()}
+
+
+class TeacherDialog(QDialog):
+    def __init__(self, parent, t=None):
+        super().__init__(parent)
+        t = t or {}
+        self.setWindowTitle("Εκπαιδευτικός")
+        self.setMinimumWidth(560)
+        f = QFormLayout(self)
+        self.name = QLineEdit(t.get("name", ""))
+        self.name.setPlaceholderText("π.χ. Μαρία Παπαδοπούλου")
+        self.role = QLineEdit(t.get("role", ""))
+        self.role.setPlaceholderText("π.χ. Δασκάλα Α΄ τάξης  ή  Αγγλικά")
+        self.link = QLineEdit(t.get("link", ""))
+        self.link.setPlaceholderText("https://minedu-primary.webex.com/meet/…")
+        f.addRow("Ονοματεπώνυμο *", self.name)
+        f.addRow("Ρόλος / ειδικότητα", self.role)
+        f.addRow("Σύνδεσμος Webex", self.link)
+        f.addRow(QLabel("<small>Ο ρόλος, αν είναι ίδιος με όνομα μαθήματος (π.χ. «Αγγλικά»), βοηθά στην αυτόματη επιλογή.</small>"))
+        bb = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        bb.button(QDialogButtonBox.StandardButton.Ok).setText("Αποθήκευση")
+        bb.button(QDialogButtonBox.StandardButton.Cancel).setText("Ακύρωση")
+        bb.accepted.connect(self._ok)
+        bb.rejected.connect(self.reject)
+        f.addRow(bb)
+
+    def _ok(self):
+        if not self.name.text().strip():
+            QMessageBox.warning(self, APP_NAME, "Γράψε ονοματεπώνυμο.")
+            return
+        l = self.link.text().strip()
+        if l and not re.match(r"https?://", l):
+            QMessageBox.warning(self, APP_NAME, "Ο σύνδεσμος πρέπει να αρχίζει με https://")
+            return
+        self.accept()
+
+    def value(self):
+        return {"name": self.name.text().strip(), "role": self.role.text().strip(), "link": self.link.text().strip()}
+
+
+# ════════════════════════ 11. Εγκατάσταση, συντομεύσεις, ένα στιγμιότυπο ════════════════════════
+INSTALL_DIR = os.path.join(os.environ.get("LOCALAPPDATA") or CFG_DIR, APP_NAME)
+SINGLE_KEY = "SchoolBoard-nikkpap-7oDimotiko"
+
+
+def _pythonw():
+    exe = sys.executable
+    if exe.lower().endswith("python.exe"):
+        w = exe[:-len("python.exe")] + "pythonw.exe"
+        if os.path.exists(w):
+            return w
+    return exe
+
+
+def _shell_folder(csidl):
+    import ctypes
+    from ctypes import wintypes
+    buf = ctypes.create_unicode_buffer(wintypes.MAX_PATH)
+    ctypes.windll.shell32.SHGetFolderPathW(None, csidl, None, 0, buf)
+    return buf.value
+
+
+def _ps_quote(s):
+    return "'" + str(s).replace("'", "''") + "'"
+
+
+def _make_shortcut(lnk, script, ico, args=""):
+    cmd = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut(" + _ps_quote(lnk) + ");"
+           "$s.TargetPath=" + _ps_quote(_pythonw()) + ";"
+           "$s.Arguments=" + _ps_quote(f'"{script}" {args}'.strip()) + ";"
+           "$s.WorkingDirectory=" + _ps_quote(os.path.dirname(script)) + ";"
+           + ("$s.IconLocation=" + _ps_quote(ico) + ";" if ico and os.path.exists(ico) else "") +
+           "$s.Description='SchoolBoard · 7ο Δημοτικό Πτολεμαΐδας';$s.Save()")
+    subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command", cmd],
+                   capture_output=True, creationflags=0x08000000)
+
+
+def install_self(cfg):
+    """Αντιγραφή στο %LOCALAPPDATA%\\SchoolBoard, συντομεύσεις σε Επιφάνεια εργασίας + Έναρξη (+ Εκκίνηση αν ζητηθεί).
+    Επιστρέφει (path, first_time)."""
+    if os.name != "nt":
+        return None, False
+    import shutil, glob
+    me = os.path.abspath(__file__)
+    os.makedirs(INSTALL_DIR, exist_ok=True)
+    target = os.path.join(INSTALL_DIR, f"{APP_NAME}_v{APP_VERSION}.pyw")
+    if os.path.normcase(me) != os.path.normcase(target):
+        shutil.copy2(me, target)
+    ico = os.path.join(INSTALL_DIR, "SchoolBoard.ico")
+    try:
+        if not os.path.exists(ico):
+            app_icon().pixmap(256, 256).save(ico, "ICO")
+    except Exception:
+        pass
+    desk = os.path.join(_shell_folder(0x10), "SchoolBoard.lnk")       # CSIDL_DESKTOPDIRECTORY
+    prog = os.path.join(_shell_folder(0x02), "SchoolBoard.lnk")       # CSIDL_PROGRAMS
+    start = os.path.join(_shell_folder(0x07), "SchoolBoard.lnk")      # CSIDL_STARTUP
+    first = not cfg.get("installed_version")
+    if cfg.get("installed_version") != APP_VERSION or not os.path.exists(desk):
+        _make_shortcut(desk, target, ico)
+        _make_shortcut(prog, target, ico)
+        cfg["installed_version"] = APP_VERSION
+        save_cfg(cfg)
+    if cfg.get("autostart", True):
+        _make_shortcut(start, target, ico, "--tray")
+    elif os.path.exists(start):
+        try:
+            os.remove(start)
+        except Exception:
+            pass
+    for f in glob.glob(os.path.join(INSTALL_DIR, f"{APP_NAME}_v*.pyw")):
+        if os.path.normcase(f) != os.path.normcase(target):
+            try:
+                os.remove(f)
+            except Exception:
+                pass
+    return target, first
+
+
 # ════════════════════════ 8. Κύριο παράθυρο ════════════════════════
 STYLE = """
 QWidget{font-family:'Segoe UI';font-size:10.5pt;color:#0f172a}
@@ -456,6 +895,12 @@ class Main(QMainWindow):
         self.busy = 0
         self._sigs = set()
         self._loading_form = False
+        self.sch = None
+        self.sch_base = None
+        self.sch_dirty = False
+        self._quitting = False
+        self._hint_tray = False
+        self._known_ann = None
 
         self.setWindowTitle(f"{APP_NAME} v{APP_VERSION} · 7ο Δημοτικό Πτολεμαΐδας")
         self.setWindowIcon(app_icon())
@@ -469,7 +914,7 @@ class Main(QMainWindow):
         a1 = QAction("Άνοιγμα site", self)
         a1.triggered.connect(lambda: webbrowser.open(SITE))
         a2 = QAction("Ανανέωση από το site", self)
-        a2.triggered.connect(lambda: self.reload(force=True))
+        a2.triggered.connect(self.ask_reload)
         tb.addAction(a1)
         tb.addAction(a2)
         sp = QWidget()
@@ -480,9 +925,15 @@ class Main(QMainWindow):
 
         self.tabs = QTabWidget()
         self.setCentralWidget(self.tabs)
-        self.tabs.addTab(self._build_ann_tab(), "  Ανακοινώσεις  ")
-        self.tabs.addTab(self._build_docs_tab(), "  Έγγραφα PDF  ")
-        self.tabs.addTab(self._build_settings_tab(), "  Ρυθμίσεις  ")
+        self.page_ann = self._build_ann_tab()
+        self.page_sched = self._build_sched_tab()
+        self.page_docs = self._build_docs_tab()
+        self.page_settings = self._build_settings_tab()
+        self.tabs.addTab(self.page_ann, "  Ανακοινώσεις  ")
+        self.tabs.addTab(self.page_sched, "  Πρόγραμμα  ")
+        self.tabs.addTab(self.page_docs, "  Έγγραφα PDF  ")
+        self.tabs.addTab(self.page_settings, "  Ρυθμίσεις  ")
+        self._build_tray()
         self.setStatusBar(QStatusBar())
         self.statusBar().addPermanentWidget(QLabel(CREDIT + "  "))
 
@@ -492,14 +943,14 @@ class Main(QMainWindow):
 
         self.new_ann()
         if not self.cfg.get("token"):
-            self.tabs.setCurrentIndex(2)
+            self.tabs.setCurrentWidget(self.page_settings)
             self.msg("Καλώς ήρθες! Βάλε πρώτα το κλειδί GitHub (βήματα αριστερά) και πάτα «Αποθήκευση & έλεγχος».")
         self.reload(force=True)
         if self.cfg.get("auto_update", True):
             QTimer.singleShot(2500, lambda: self.check_update(silent=True))
 
     # ───────── παρασκήνιο ─────────
-    def bg(self, fn, ok=None, label="Γίνεται…"):
+    def bg(self, fn, ok=None, label="Γίνεται…", fail=None):
         s = _Sig()
         self._sigs.add(s)
         self.busy += 1
@@ -519,7 +970,10 @@ class Main(QMainWindow):
         def _fail(m):
             end()
             self.msg("⚠ " + m)
-            QMessageBox.warning(self, APP_NAME, m)
+            if fail:
+                fail(m)
+            else:
+                QMessageBox.warning(self, APP_NAME, m)
 
         s.ok.connect(_ok)
         s.fail.connect(_fail)
@@ -537,7 +991,7 @@ class Main(QMainWindow):
     def need_token(self):
         if not self.gh.token:
             QMessageBox.information(self, APP_NAME, "Βάλε πρώτα το κλειδί GitHub στην καρτέλα «Ρυθμίσεις».")
-            self.tabs.setCurrentIndex(2)
+            self.tabs.setCurrentWidget(self.page_settings)
             return True
         return False
 
@@ -814,6 +1268,8 @@ class Main(QMainWindow):
             self.mark_sync()
             if not cid:
                 self.new_ann()
+            self._known_ann = {x.get("id") for x in self.items}
+            self.tray_msg("Ανακοίνωση", "Δημοσιεύτηκε στο site.")
             QMessageBox.information(self, APP_NAME, "Δημοσιεύτηκε! Οι γονείς τη βλέπουν σε λίγα δευτερόλεπτα.")
 
         self.bg(lambda: self.gh.update_json("announcements.json", mutate, msg, {"items": []}), done, "Δημοσίευση…")
@@ -1025,7 +1481,7 @@ class Main(QMainWindow):
     def dropEvent(self, e):
         pdfs = [u.toLocalFile() for u in e.mimeData().urls() if u.toLocalFile().lower().endswith(".pdf")]
         if pdfs:
-            self.tabs.setCurrentIndex(1)
+            self.tabs.setCurrentWidget(self.page_docs)
             self.upload_pdf(pdfs[0])
 
     # ───────── ρυθμίσεις ─────────
@@ -1073,6 +1529,13 @@ class Main(QMainWindow):
         self.au.setChecked(self.cfg.get("auto_update", True))
         self.au.toggled.connect(lambda s: (self.cfg.__setitem__("auto_update", s), save_cfg(self.cfg)))
         v2.addWidget(self.au)
+        self.ast = QCheckBox("Εκκίνηση με τα Windows (κρυφά στο tray)")
+        self.ast.setChecked(self.cfg.get("autostart", True))
+        self.ast.toggled.connect(self._toggle_autostart)
+        v2.addWidget(self.ast)
+        bi = QPushButton("Ξαναφτιάξε τη συντόμευση στην επιφάνεια εργασίας")
+        bi.clicked.connect(self._reinstall)
+        v2.addWidget(bi)
         bu = QPushButton("Έλεγχος για ενημέρωση τώρα")
         bu.clicked.connect(lambda: self.check_update(silent=False))
         v2.addWidget(bu)
@@ -1087,27 +1550,47 @@ class Main(QMainWindow):
         l.addWidget(g2, 2)
         return w
 
+    def _toggle_autostart(self, s):
+        self.cfg["autostart"] = s
+        save_cfg(self.cfg)
+        try:
+            install_self(self.cfg)
+            self.msg("Έγινε ✔")
+        except Exception as e:
+            self.msg("⚠ " + str(e))
+
+    def _reinstall(self):
+        self.cfg.pop("installed_version", None)
+        try:
+            p, _ = install_self(self.cfg)
+            QMessageBox.information(self, APP_NAME, "Η συντόμευση «SchoolBoard» είναι στην επιφάνεια εργασίας και στο μενού Έναρξη." if p else "Μόνο σε Windows.")
+        except Exception as e:
+            QMessageBox.warning(self, APP_NAME, f"Δεν έγινε: {e}")
+
     def save_token(self):
         t = self.tok.text().strip()
         if not t:
             QMessageBox.warning(self, APP_NAME, "Επικόλλησε πρώτα το κλειδί.")
             return
-        test = GH(t)
+        # αποθηκεύεται ΑΜΕΣΩΣ — δεν θα ξαναζητηθεί
+        self.cfg["token"] = t
+        save_cfg(self.cfg)
+        self.gh = GH(t)
+        self.tok_state.setText("<b style='color:#1d4ed8'>Αποθηκεύτηκε. Έλεγχος…</b>")
 
         def check():
-            # έλεγχος ότι μπορεί και να γράψει: διαβάζουμε και ξαναγράφουμε ίδιο docs.json
-            test.whoami_check()
+            self.gh.whoami_check()
             return True
 
         def ok(_):
-            self.cfg["token"] = t
-            save_cfg(self.cfg)
-            self.gh = GH(t)
-            self.tok_state.setText("<b style='color:#15803d'>✔ Σύνδεση OK. Είσαι έτοιμος!</b>")
+            self.tok_state.setText("<b style='color:#15803d'>✔ Αποθηκεύτηκε & δουλεύει. Δεν θα σου ξαναζητηθεί.</b>")
             self.reload(force=True)
-            self.tabs.setCurrentIndex(0)
+            self.tabs.setCurrentWidget(self.page_ann)
 
-        self.bg(check, ok, "Έλεγχος κλειδιού…")
+        def bad(m):
+            self.tok_state.setText(f"<b style='color:#b91c1c'>Αποθηκεύτηκε, αλλά ο έλεγχος απέτυχε:</b><br>{html.escape(m)}")
+
+        self.bg(check, ok, "Έλεγχος κλειδιού…", fail=bad)
 
     # ───────── συγχρονισμός ─────────
     def reload(self, force=False):
@@ -1117,11 +1600,23 @@ class Main(QMainWindow):
         def work():
             a, _ = self.gh.get_json("announcements.json", {"items": []})
             d, _ = self.gh.get_json("docs.json", {"items": []})
-            return a, d
+            s, _ = self.gh.get_json("schedule.json", None)
+            return a, d, s
 
         def done(res):
-            a, d = res
+            a, d, s = res
             self.items = a.get("items", []) if isinstance(a, dict) else a
+            ids = {x.get("id") for x in self.items}
+            if self._known_ann is not None and not force:
+                for x in self.items:
+                    if x.get("id") not in self._known_ann:
+                        self.tray_msg("Νέα ανακοίνωση στο site", x.get("title", ""))
+            self._known_ann = ids
+            if s and not self.sch_dirty:
+                self.sch = normalize_sch(s)
+                self.sch_base = json.loads(json.dumps(self.sch))
+                self.sc_mark(False)
+                self.sc_refresh_all()
             self.docs = d.get("items", []) if isinstance(d, dict) else d
             self.fill_list()
             self.fill_docs()
@@ -1184,7 +1679,8 @@ class Main(QMainWindow):
     def do_update(self, info):
         rel = info.get("file", "")
         url = f"https://raw.githubusercontent.com/{OWNER}/{REPO}/{BRANCH}/{urllib.parse.quote(rel)}"
-        dest = os.path.join(os.path.dirname(os.path.abspath(__file__)), os.path.basename(rel))
+        dest = os.path.join(INSTALL_DIR if os.name == "nt" else os.path.dirname(os.path.abspath(__file__)), os.path.basename(rel))
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
 
         def work():
             with urllib.request.urlopen(url, timeout=60) as r:
@@ -1202,17 +1698,583 @@ class Main(QMainWindow):
             if os.name == "nt" and exe.lower().endswith("python.exe"):
                 w = exe[:-len("python.exe")] + "pythonw.exe"
                 exe = w if os.path.exists(w) else exe
+            srv = getattr(QApplication.instance(), "_single", None)
+            if srv:
+                srv.close()
             subprocess.Popen([exe, p], creationflags=flags, close_fds=True)
+            self._quitting = True
+            if self.tray:
+                self.tray.hide()
             QApplication.quit()
 
         self.bg(work, done, "Λήψη νέας έκδοσης…")
 
-    def closeEvent(self, e):
-        if self.dirty and QMessageBox.question(self, APP_NAME, "Έχεις αλλαγές που δεν δημοσιεύτηκαν. Κλείσιμο;",
-                                               QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
-            e.ignore()
+    # ───────── καρτέλα προγράμματος ─────────
+    def _build_sched_tab(self):
+        w = QWidget()
+        w.setObjectName("page")
+        outer = QVBoxLayout(w)
+        top = QHBoxLayout()
+        top.addWidget(QLabel("<b style='font-size:13pt'>Πρόγραμμα τηλεκπαίδευσης</b>"))
+        self.sc_state = QLabel("")
+        top.addWidget(self.sc_state)
+        top.addStretch()
+        for txt, fn in [("Εισαγωγή από Excel…", self.sc_import_xlsx), ("Εξαγωγή σε Excel…", self.sc_export_xlsx),
+                        ("Αντίγραφο (JSON)…", self.sc_export_json), ("Επαναφορά από JSON…", self.sc_import_json)]:
+            b = QPushButton(txt)
+            b.clicked.connect(fn)
+            top.addWidget(b)
+        outer.addLayout(top)
+        sub = QTabWidget()
+        outer.addWidget(sub, 1)
+
+        # -- τάξεις
+        pg = QWidget()
+        pl = QVBoxLayout(pg)
+        r = QHBoxLayout()
+        r.addWidget(QLabel("Τάξη:"))
+        self.sc_cls = QComboBox()
+        self.sc_cls.setMinimumWidth(90)
+        self.sc_cls.currentIndexChanged.connect(self.sc_fill_grid)
+        r.addWidget(self.sc_cls)
+        r.addSpacing(20)
+        r.addWidget(QLabel("Δάσκαλος/α τάξης:"))
+        self.sc_hr = QComboBox()
+        self.sc_hr.setMinimumWidth(260)
+        self.sc_hr.activated.connect(self.sc_set_homeroom)
+        r.addWidget(self.sc_hr)
+        r.addStretch()
+        r.addWidget(QLabel("<i>Διπλό κλικ σε κελί για αλλαγή</i>"))
+        pl.addLayout(r)
+        self.sc_tbl = QTableWidget(0, 0)
+        self.sc_tbl.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.sc_tbl.cellDoubleClicked.connect(self.sc_edit_cell)
+        self.sc_tbl.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.sc_tbl.verticalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.sc_tbl.setWordWrap(True)
+        pl.addWidget(self.sc_tbl, 1)
+        sub.addTab(pg, "Πρόγραμμα τάξεων")
+
+        # -- εκπαιδευτικοί
+        tg = QWidget()
+        tl = QVBoxLayout(tg)
+        self.sc_tt = QTableWidget(0, 4)
+        self.sc_tt.setHorizontalHeaderLabels(["Ονοματεπώνυμο", "Ρόλος", "Σύνδεσμος Webex", "Ώρες/εβδ."])
+        hh = self.sc_tt.horizontalHeader()
+        hh.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        hh.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        hh.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        hh.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+        self.sc_tt.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.sc_tt.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.sc_tt.verticalHeader().setVisible(False)
+        self.sc_tt.cellDoubleClicked.connect(lambda *_: self.sc_teacher_edit())
+        tl.addWidget(self.sc_tt, 1)
+        tr = QHBoxLayout()
+        for txt, fn, obj in [("+ Προσθήκη", self.sc_teacher_add, "pri"), ("Επεξεργασία", self.sc_teacher_edit, ""),
+                             ("Δοκιμή συνδέσμου", self.sc_teacher_test, ""), ("Διαγραφή", self.sc_teacher_del, "dan")]:
+            b = QPushButton(txt)
+            if obj:
+                b.setObjectName(obj)
+            b.clicked.connect(fn)
+            tr.addWidget(b)
+        tl.addLayout(tr)
+        sub.addTab(tg, "Εκπαιδευτικοί && σύνδεσμοι")
+
+        # -- μαθήματα & ώρες
+        sg = QWidget()
+        sl = QHBoxLayout(sg)
+        g1 = QGroupBox("Μαθήματα")
+        v1 = QVBoxLayout(g1)
+        self.sc_sl = QListWidget()
+        self.sc_sl.itemDoubleClicked.connect(lambda *_: self.sc_subj_color())
+        v1.addWidget(self.sc_sl, 1)
+        r1 = QHBoxLayout()
+        for txt, fn, obj in [("+ Νέο", self.sc_subj_add, ""), ("Μετονομασία", self.sc_subj_rename, ""),
+                             ("Χρώμα", self.sc_subj_color, ""), ("Διαγραφή", self.sc_subj_del, "dan")]:
+            b = QPushButton(txt)
+            if obj:
+                b.setObjectName(obj)
+            b.clicked.connect(fn)
+            r1.addWidget(b)
+        v1.addLayout(r1)
+        sl.addWidget(g1, 1)
+        g2 = QGroupBox("Διδακτικές ώρες")
+        v2 = QVBoxLayout(g2)
+        self.sc_pw = QWidget()
+        self.sc_pl = QFormLayout(self.sc_pw)
+        v2.addWidget(self.sc_pw)
+        r2 = QHBoxLayout()
+        b_add = QPushButton("+ Ώρα")
+        b_add.clicked.connect(self.sc_period_add)
+        b_del = QPushButton("− Τελευταία ώρα")
+        b_del.clicked.connect(self.sc_period_del)
+        r2.addWidget(b_add)
+        r2.addWidget(b_del)
+        v2.addLayout(r2)
+        v2.addStretch()
+        sl.addWidget(g2, 1)
+        sub.addTab(sg, "Μαθήματα && ώρες")
+
+        bot = QHBoxLayout()
+        self.sc_undo = QPushButton("Αναίρεση αλλαγών")
+        self.sc_undo.clicked.connect(self.sc_revert)
+        self.sc_save = QPushButton("Αποθήκευση προγράμματος στο site")
+        self.sc_save.setObjectName("pri")
+        self.sc_save.clicked.connect(self.sc_publish)
+        bot.addStretch()
+        bot.addWidget(self.sc_undo)
+        bot.addWidget(self.sc_save)
+        outer.addLayout(bot)
+        return w
+
+    def sc_mark(self, dirty=True):
+        self.sch_dirty = dirty
+        self.sc_state.setText("<b style='color:#b45309'>● Αλλαγές που δεν δημοσιεύτηκαν</b>" if dirty else
+                              "<span style='color:#15803d'>✔ Ίδιο με το site</span>")
+
+    def sc_refresh_all(self):
+        if not self.sch:
             return
-        e.accept()
+        cur = self.sc_cls.currentText()
+        self.sc_cls.blockSignals(True)
+        self.sc_cls.clear()
+        self.sc_cls.addItems(self.sch["order"])
+        if cur in self.sch["order"]:
+            self.sc_cls.setCurrentText(cur)
+        self.sc_cls.blockSignals(False)
+        self.sc_fill_grid()
+        self.sc_fill_teachers()
+        self.sc_fill_subjects()
+        self.sc_fill_periods()
+
+    def sc_fill_grid(self, *_):
+        s = self.sch
+        c = self.sc_cls.currentText()
+        if not s or c not in s["classes"]:
+            return
+        k = s["classes"][c]
+        self.sc_hr.clear()
+        for t in s["teachers"]:
+            self.sc_hr.addItem(t["name"], t["id"])
+        self.sc_hr.setCurrentIndex(max(self.sc_hr.findData(k["homeroom"]), 0))
+        self.sc_tbl.setRowCount(len(s["periods"]))
+        self.sc_tbl.setColumnCount(len(s["days"]))
+        self.sc_tbl.setHorizontalHeaderLabels(s["days"])
+        self.sc_tbl.setVerticalHeaderLabels([f"{i+1}η\n{a}–{b}" for i, (a, b) in enumerate(s["periods"])])
+        for p in range(len(s["periods"])):
+            for d in range(len(s["days"])):
+                x = cell_of(s, c, d, p)
+                hr = x["t"] == k["homeroom"]
+                it = QTableWidgetItem(f"{x['s'] or HOMEROOM_LABEL}\n{tname(s, x['t'])}")
+                it.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
+                col = QColor(scol(s, x["s"]) if x["s"] else "#cbd5e1")
+                bg = QColor(col)
+                bg.setAlpha(55 if hr else 95)
+                it.setBackground(bg)
+                f = it.font()
+                f.setBold(not hr)
+                it.setFont(f)
+                it.setToolTip("Διπλό κλικ για αλλαγή")
+                self.sc_tbl.setItem(p, d, it)
+
+    def sc_edit_cell(self, p, d):
+        c = self.sc_cls.currentText()
+        dlg = CellDialog(self, self.sch, c, d, p)
+        if dlg.exec() == QDialog.DialogCode.Accepted:
+            self.sch["classes"][c]["grid"][d][p] = dlg.value()
+            self.sc_mark()
+            self.sc_fill_grid()
+            self.sc_fill_teachers()
+
+    def sc_set_homeroom(self, *_):
+        c = self.sc_cls.currentText()
+        new = self.sc_hr.currentData()
+        k = self.sch["classes"][c]
+        old = k["homeroom"]
+        if not new or new == old:
+            return
+        for row in k["grid"]:
+            for x in row:
+                if x["t"] == old:
+                    x["t"] = new
+        k["homeroom"] = new
+        self.sc_mark()
+        self.sc_fill_grid()
+        self.sc_fill_teachers()
+
+    def _hours_of(self, tid):
+        return sum(1 for c in self.sch["order"] for row in self.sch["classes"][c]["grid"] for x in row if x["t"] == tid)
+
+    def sc_fill_teachers(self):
+        ts = self.sch["teachers"]
+        self.sc_tt.setRowCount(len(ts))
+        for i, t in enumerate(ts):
+            for j, v in enumerate([t["name"], t.get("role", ""), t.get("link", ""), str(self._hours_of(t["id"]))]):
+                it = QTableWidgetItem(v)
+                it.setData(Qt.ItemDataRole.UserRole, t["id"])
+                if j == 2 and not v:
+                    it.setText("⚠ χωρίς σύνδεσμο")
+                    it.setForeground(QColor("#b91c1c"))
+                self.sc_tt.setItem(i, j, it)
+
+    def _sel_teacher(self):
+        r = self.sc_tt.currentRow()
+        if r < 0:
+            QMessageBox.information(self, APP_NAME, "Διάλεξε πρώτα έναν εκπαιδευτικό από τη λίστα.")
+            return None
+        tid = self.sc_tt.item(r, 0).data(Qt.ItemDataRole.UserRole)
+        return next((t for t in self.sch["teachers"] if t["id"] == tid), None)
+
+    def sc_teacher_add(self):
+        dlg = TeacherDialog(self)
+        if dlg.exec() == QDialog.DialogCode.Accepted:
+            v = dlg.value()
+            tid = slug(v["name"], 30)
+            while any(t["id"] == tid for t in self.sch["teachers"]):
+                tid += "x"
+            self.sch["teachers"].append({"id": tid, **v})
+            self.sc_mark()
+            self.sc_fill_teachers()
+            self.sc_fill_grid()
+
+    def sc_teacher_edit(self):
+        t = self._sel_teacher()
+        if not t:
+            return
+        dlg = TeacherDialog(self, t)
+        if dlg.exec() == QDialog.DialogCode.Accepted:
+            t.update(dlg.value())
+            self.sc_mark()
+            self.sc_fill_teachers()
+            self.sc_fill_grid()
+
+    def sc_teacher_test(self):
+        t = self._sel_teacher()
+        if t and t.get("link"):
+            webbrowser.open(t["link"])
+        elif t:
+            QMessageBox.information(self, APP_NAME, "Δεν υπάρχει σύνδεσμος για αυτόν τον εκπαιδευτικό.")
+
+    def sc_teacher_del(self):
+        t = self._sel_teacher()
+        if not t:
+            return
+        hrs = [c for c in self.sch["order"] if self.sch["classes"][c]["homeroom"] == t["id"]]
+        if hrs:
+            QMessageBox.warning(self, APP_NAME, f"Ο/Η {t['name']} είναι δάσκαλος/α της τάξης {', '.join(c+'΄' for c in hrs)}.\n"
+                                                "Άλλαξε πρώτα τον/τη δάσκαλο/α της τάξης στην καρτέλα «Πρόγραμμα τάξεων».")
+            return
+        n = self._hours_of(t["id"])
+        if QMessageBox.question(self, APP_NAME, f"Είστε σίγουροι; Διαγραφή του/της «{t['name']}»;\n\n"
+                                + (f"Έχει {n} ώρες: θα γίνουν «{HOMEROOM_LABEL}» με τον/τη δάσκαλο/α κάθε τάξης." if n else ""),
+                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+            return
+        for c in self.sch["order"]:
+            k = self.sch["classes"][c]
+            for row in k["grid"]:
+                for x in row:
+                    if x["t"] == t["id"]:
+                        x["t"], x["s"] = k["homeroom"], ""
+        self.sch["teachers"] = [x for x in self.sch["teachers"] if x["id"] != t["id"]]
+        self.sc_mark()
+        self.sc_refresh_all()
+
+    def sc_fill_subjects(self):
+        self.sc_sl.clear()
+        for s in self.sch["subjects"]:
+            pm = QPixmap(16, 16)
+            pm.fill(QColor(s["color"]))
+            n = sum(1 for c in self.sch["order"] for row in self.sch["classes"][c]["grid"] for x in row if x["s"] == s["name"])
+            it = QListWidgetItem(QIcon(pm), f"{s['name']}   ·   {n} ώρες/εβδ.")
+            it.setData(Qt.ItemDataRole.UserRole, s["name"])
+            self.sc_sl.addItem(it)
+
+    def _sel_subj(self):
+        it = self.sc_sl.currentItem()
+        if not it:
+            QMessageBox.information(self, APP_NAME, "Διάλεξε πρώτα ένα μάθημα.")
+            return None
+        return next((s for s in self.sch["subjects"] if s["name"] == it.data(Qt.ItemDataRole.UserRole)), None)
+
+    def sc_subj_add(self):
+        n, ok = QInputDialog.getText(self, APP_NAME, "Όνομα νέου μαθήματος:")
+        n = n.strip()
+        if ok and n and not any(s["name"] == n for s in self.sch["subjects"]):
+            self.sch["subjects"].append({"name": n, "color": PALETTE[len(self.sch["subjects"]) % len(PALETTE)]})
+            self.sc_mark()
+            self.sc_fill_subjects()
+
+    def sc_subj_rename(self):
+        s = self._sel_subj()
+        if not s:
+            return
+        n, ok = QInputDialog.getText(self, APP_NAME, "Νέο όνομα:", text=s["name"])
+        n = n.strip()
+        if ok and n and n != s["name"]:
+            for c in self.sch["order"]:
+                for row in self.sch["classes"][c]["grid"]:
+                    for x in row:
+                        if x["s"] == s["name"]:
+                            x["s"] = n
+            s["name"] = n
+            self.sc_mark()
+            self.sc_refresh_all()
+
+    def sc_subj_color(self):
+        s = self._sel_subj()
+        if not s:
+            return
+        from PyQt6.QtWidgets import QColorDialog
+        c = QColorDialog.getColor(QColor(s["color"]), self, "Χρώμα μαθήματος")
+        if c.isValid():
+            s["color"] = c.name()
+            self.sc_mark()
+            self.sc_fill_subjects()
+            self.sc_fill_grid()
+
+    def sc_subj_del(self):
+        s = self._sel_subj()
+        if not s:
+            return
+        if QMessageBox.question(self, APP_NAME, f"Είστε σίγουροι; Διαγραφή του μαθήματος «{s['name']}»;\nΟι ώρες του γίνονται «{HOMEROOM_LABEL}».",
+                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+            return
+        for c in self.sch["order"]:
+            k = self.sch["classes"][c]
+            for row in k["grid"]:
+                for x in row:
+                    if x["s"] == s["name"]:
+                        x["s"], x["t"] = "", k["homeroom"]
+        self.sch["subjects"] = [x for x in self.sch["subjects"] if x["name"] != s["name"]]
+        self.sc_mark()
+        self.sc_refresh_all()
+
+    def sc_fill_periods(self):
+        from PyQt6.QtWidgets import QTimeEdit
+        from PyQt6.QtCore import QTime
+        while self.sc_pl.rowCount():
+            self.sc_pl.removeRow(0)
+        for i, (a, b) in enumerate(self.sch["periods"]):
+            row = QHBoxLayout()
+            ta, tb = QTimeEdit(QTime.fromString(a, "HH:mm")), QTimeEdit(QTime.fromString(b, "HH:mm"))
+            for te in (ta, tb):
+                te.setDisplayFormat("HH:mm")
+            ta.timeChanged.connect(lambda v, i=i: self._set_period(i, 0, v.toString("HH:mm")))
+            tb.timeChanged.connect(lambda v, i=i: self._set_period(i, 1, v.toString("HH:mm")))
+            row.addWidget(QLabel("από"))
+            row.addWidget(ta)
+            row.addWidget(QLabel("έως"))
+            row.addWidget(tb)
+            row.addStretch()
+            self.sc_pl.addRow(f"{i+1}η ώρα:", row)
+
+    def _set_period(self, i, j, v):
+        self.sch["periods"][i][j] = v
+        self.sc_mark()
+        self.sc_fill_grid()
+
+    def sc_period_add(self):
+        last = self.sch["periods"][-1][1] if self.sch["periods"] else "08:15"
+        h, m = map(int, last.split(":"))
+        st = h * 60 + m + 10
+        en = st + 30
+        self.sch["periods"].append([f"{st//60:02d}:{st%60:02d}", f"{en//60:02d}:{en%60:02d}"])
+        normalize_sch(self.sch)
+        self.sc_mark()
+        self.sc_refresh_all()
+
+    def sc_period_del(self):
+        if len(self.sch["periods"]) <= 1:
+            return
+        if QMessageBox.question(self, APP_NAME, "Είστε σίγουροι; Διαγραφή της τελευταίας ώρας από όλες τις τάξεις;",
+                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+            return
+        self.sch["periods"].pop()
+        normalize_sch(self.sch)
+        self.sc_mark()
+        self.sc_refresh_all()
+
+    def sc_revert(self):
+        if not self.sch_dirty:
+            return
+        if QMessageBox.question(self, APP_NAME, "Είστε σίγουροι; Θα χαθούν οι αλλαγές στο πρόγραμμα που δεν δημοσιεύτηκαν.",
+                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
+            self.sch = json.loads(json.dumps(self.sch_base))
+            self.sc_mark(False)
+            self.sc_refresh_all()
+
+    def sc_publish(self, force=False):
+        if self.need_token() or not self.sch:
+            return
+        data = normalize_sch(json.loads(json.dumps(self.sch)))
+        base_upd = (self.sch_base or {}).get("updated")
+
+        def work():
+            remote, sha = self.gh.get_json("schedule.json", {})
+            if not force and remote and remote.get("updated") != base_upd:
+                return ("conflict", remote)
+            data["updated"] = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+            self.gh.put("schedule.json", (json.dumps(data, ensure_ascii=False, indent=1) + "\n").encode("utf-8"),
+                        "Πρόγραμμα: ενημέρωση από SchoolBoard", sha)
+            return ("ok", data)
+
+        def done(res):
+            kind, d = res
+            if kind == "conflict":
+                if QMessageBox.question(self, APP_NAME, "Το πρόγραμμα άλλαξε στο site από άλλη συσκευή μετά το άνοιγμα.\n\n"
+                                        "Να αντικατασταθεί με το δικό σου;", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
+                    self.sc_publish(force=True)
+                return
+            self.sch = d
+            self.sch_base = json.loads(json.dumps(d))
+            self.sc_mark(False)
+            self.sc_refresh_all()
+            self.mark_sync()
+            self.tray_msg("Πρόγραμμα", "Το πρόγραμμα δημοσιεύτηκε στο site.")
+            QMessageBox.information(self, APP_NAME, "Το πρόγραμμα δημοσιεύτηκε! Οι γονείς το βλέπουν σε λίγα δευτερόλεπτα.")
+
+        self.bg(work, done, "Δημοσίευση προγράμματος…")
+
+    def sc_export_xlsx(self):
+        if not self.sch:
+            return
+        p, _ = QFileDialog.getSaveFileName(self, "Εξαγωγή σε Excel", os.path.join(os.path.expanduser("~"), "Desktop", "Programma_7oDimotiko.xlsx"), "Excel (*.xlsx)")
+        if not p:
+            return
+        try:
+            export_excel(p, self.sch)
+        except Exception as e:
+            QMessageBox.warning(self, APP_NAME, f"Δεν έγινε η εξαγωγή:\n{e}")
+            return
+        if QMessageBox.question(self, APP_NAME, f"Αποθηκεύτηκε:\n{p}\n\nΝα ανοίξει τώρα;",
+                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(p))
+
+    def sc_import_xlsx(self):
+        if not self.sch:
+            return
+        p, _ = QFileDialog.getOpenFileName(self, "Εισαγωγή προγράμματος από Excel", os.path.expanduser("~"), "Excel (*.xlsx)")
+        if not p:
+            return
+        try:
+            new, summary, warns = import_excel(p, self.sch)
+        except ValueError as e:
+            QMessageBox.warning(self, "Το Excel έχει λάθη", f"Δεν έγινε εισαγωγή. Διόρθωσε και ξαναδοκίμασε:\n\n{e}")
+            return
+        except Exception as e:
+            QMessageBox.warning(self, APP_NAME, f"Δεν διαβάστηκε το αρχείο:\n{e}")
+            return
+        w = ("\n\nΠροσοχή:\n• " + "\n• ".join(warns[:15])) if warns else ""
+        if QMessageBox.question(self, "Εισαγωγή προγράμματος", f"Βρέθηκαν:\n\n{summary}{w}\n\nΕίστε σίγουροι; Να αντικατασταθεί όλο το πρόγραμμα;",
+                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+            return
+        new["updated"] = (self.sch_base or {}).get("updated")
+        self.sch = new
+        self.sc_mark()
+        self.sc_refresh_all()
+        if QMessageBox.question(self, APP_NAME, "Το πρόγραμμα φορτώθηκε στο SchoolBoard.\n\nΝα δημοσιευτεί τώρα στο site;",
+                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
+            self.sc_publish()
+
+    def sc_export_json(self):
+        if not self.sch:
+            return
+        p, _ = QFileDialog.getSaveFileName(self, "Αντίγραφο προγράμματος", os.path.join(os.path.expanduser("~"), "Desktop",
+                                           f"schedule_backup_{today()}.json"), "JSON (*.json)")
+        if p:
+            with open(p, "w", encoding="utf-8") as f:
+                json.dump(self.sch, f, ensure_ascii=False, indent=1)
+            self.msg("Αποθηκεύτηκε το αντίγραφο ✔")
+
+    def sc_import_json(self):
+        p, _ = QFileDialog.getOpenFileName(self, "Επαναφορά από JSON", os.path.expanduser("~"), "JSON (*.json)")
+        if not p:
+            return
+        try:
+            with open(p, encoding="utf-8") as f:
+                d = json.load(f)
+            assert isinstance(d.get("classes"), dict) and d.get("teachers") and d.get("periods")
+        except Exception:
+            QMessageBox.warning(self, APP_NAME, "Το αρχείο δεν είναι αντίγραφο προγράμματος.")
+            return
+        if QMessageBox.question(self, APP_NAME, "Είστε σίγουροι; Να αντικατασταθεί όλο το πρόγραμμα από το αντίγραφο;",
+                                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
+            d["updated"] = (self.sch_base or {}).get("updated")
+            self.sch = normalize_sch(d)
+            self.sc_mark()
+            self.sc_refresh_all()
+
+    # ───────── tray ─────────
+    def _build_tray(self):
+        self.tray = None
+        if not QSystemTrayIcon.isSystemTrayAvailable():
+            return
+        self.tray = QSystemTrayIcon(app_icon(), self)
+        self.tray.setToolTip(f"{APP_NAME} · 7ο Δημοτικό Πτολεμαΐδας")
+        m = QMenu()
+        for txt, fn in [("Άνοιγμα SchoolBoard", self.show_window), ("Νέα ανακοίνωση", self.tray_new_ann),
+                        ("Ανέβασμα PDF…", lambda: (self.show_window(), self.tabs.setCurrentWidget(self.page_docs), self.pick_pdf(False))),
+                        ("Άνοιγμα site", lambda: webbrowser.open(SITE))]:
+            a = m.addAction(txt)
+            a.triggered.connect(fn)
+        m.addSeparator()
+        q = m.addAction("Έξοδος")
+        q.triggered.connect(self.quit_app)
+        self.tray.setContextMenu(m)
+        self._tray_menu = m
+        self.tray.activated.connect(lambda r: self.show_window() if r in (QSystemTrayIcon.ActivationReason.Trigger, QSystemTrayIcon.ActivationReason.DoubleClick) else None)
+        self.tray.show()
+
+    def tray_msg(self, title, text):
+        if self.tray:
+            self.tray.showMessage(title, text, app_icon(), 5000)
+
+    def show_window(self):
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+
+    def tray_new_ann(self):
+        self.show_window()
+        self.tabs.setCurrentWidget(self.page_ann)
+        if self.confirm_leave():
+            self.new_ann()
+
+    def quit_app(self):
+        if (self.dirty or self.sch_dirty) and QMessageBox.question(
+                self, APP_NAME, "Είστε σίγουροι; Υπάρχουν αλλαγές που δεν δημοσιεύτηκαν και θα χαθούν.",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+            self.show_window()
+            return
+        self._quitting = True
+        if self.tray:
+            self.tray.hide()
+        QApplication.quit()
+
+    def ask_reload(self):
+        t = "Είστε σίγουροι;\n\nΝα φορτωθούν ξανά ανακοινώσεις, έγγραφα και πρόγραμμα από το site;"
+        if self.dirty or self.sch_dirty:
+            t += "\n\nΠροσοχή: οι αλλαγές που δεν δημοσίευσες θα χαθούν."
+        if QMessageBox.question(self, APP_NAME, t, QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) == QMessageBox.StandardButton.Yes:
+            self.dirty = False
+            self.sch_dirty = False
+            self.reload(force=True)
+
+    def closeEvent(self, e):
+        if self._quitting or not self.tray:
+            if not self._quitting and (self.dirty or self.sch_dirty) and QMessageBox.question(
+                    self, APP_NAME, "Είστε σίγουροι; Υπάρχουν αλλαγές που δεν δημοσιεύτηκαν.",
+                    QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+                e.ignore()
+                return
+            e.accept()
+            return
+        e.ignore()
+        self.hide()
+        if not self._hint_tray:
+            self._hint_tray = True
+            self.tray_msg(APP_NAME, "Συνεχίζει να τρέχει εδώ, δίπλα στο ρολόι. Δεξί κλικ → «Έξοδος» για κλείσιμο.")
 
 
 def apply_theme(app):
@@ -1243,11 +2305,38 @@ def main():
     QLocale.setDefault(QLocale(QLocale.Language.Greek, QLocale.Country.Greece))
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
+    app.setQuitOnLastWindowClosed(False)
+    # ένα μόνο SchoolBoard: αν τρέχει ήδη, το εμφανίζουμε
+    sock = QLocalSocket()
+    sock.connectToServer(SINGLE_KEY)
+    if sock.waitForConnected(400):
+        sock.write(b"show")
+        sock.flush()
+        sock.waitForBytesWritten(400)
+        sys.exit(0)
+    srv = QLocalServer()
+    QLocalServer.removeServer(SINGLE_KEY)
+    srv.listen(SINGLE_KEY)
+    app._single = srv
     app.setStyle("Fusion")
     apply_theme(app)
     app.setWindowIcon(app_icon())
+    cfg = load_cfg()
+    installed, first = None, False
+    try:
+        installed, first = install_self(cfg)
+    except Exception:
+        pass
     w = Main()
-    w.show()
+    srv.newConnection.connect(lambda: (srv.nextPendingConnection(), w.show_window()))
+    if "--tray" in sys.argv and w.tray:
+        w.tray_msg(APP_NAME, "Τρέχει στο tray. Κλικ στο εικονίδιο για άνοιγμα.")
+    else:
+        w.show()
+    if first and installed:
+        QMessageBox.information(w, APP_NAME, "Εγκαταστάθηκε!\n\n• Συντόμευση «SchoolBoard» στην επιφάνεια εργασίας και στο μενού Έναρξη\n"
+                                "• Ξεκινά μόνο του με τα Windows και μένει στο tray (αλλάζει στις Ρυθμίσεις)\n\n"
+                                "Το αρχείο που κατέβασες μπορείς πλέον να το σβήσεις.")
     sys.exit(app.exec())
 
 
