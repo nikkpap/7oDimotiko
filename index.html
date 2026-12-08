@@ -40,6 +40,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset
 .tabs{display:flex;gap:6px;padding-bottom:10px}
 .tab{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;color:#fff;text-decoration:none;font-weight:800;background:rgba(255,255,255,.12)}
 .tab[aria-current=page]{background:var(--yel);color:#1e1b0a}
+.tab{padding:0 4px;text-align:center;line-height:1.15}@media(max-width:430px){.tab{font-size:14px;gap:4px}}
 .badge{background:var(--red);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px;line-height:1.5}
 </style>
 <header class="top">
@@ -47,6 +48,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset
   <nav class="wrap tabs" aria-label="Σελίδες">
     <a class="tab" href="#anakoinoseis" data-v="anakoinoseis">Ανακοινώσεις <span class="badge" id="newBadge" hidden>0</span></a>
     <a class="tab" href="#programma" data-v="programma">Τηλεκπαίδευση</a>
+    <a class="tab" href="#sxoleio" data-v="sxoleio">Σχολείο</a>
   </nav>
 </header>
 
@@ -166,6 +168,36 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset
   </main>
 </section>
 
+<!-- ================= ΣΕΛΙΔΑ 3: ΣΧΟΛΕΙΟ ================= -->
+<style>
+.sband{background:var(--blue);color:#fff;padding:16px 0 70px}
+.sband h1{font-size:clamp(24px,6vw,34px);font-weight:800}
+.sband p{margin:6px 0 0;opacity:.85}
+.ccard{background:var(--card);border:1px solid var(--line);border-radius:22px;margin-top:-52px;padding:20px;box-shadow:0 12px 30px rgba(15,23,42,.15);display:grid;gap:12px}
+.ccard .ad{font-size:18px;font-weight:800}.ccard .cm{color:var(--mute);font-size:14px}
+.crow{display:flex;flex-wrap:wrap;gap:8px}.crow>*{flex:1 1 150px}
+.pri{background:var(--yel);color:#1e1b0a;font-weight:800}
+.srch{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:48px;margin:22px 0 4px}
+.srch:focus{outline:3px solid var(--yel)}
+.lg h2{font-size:20px;font-weight:800;margin:24px 0 10px;display:flex;align-items:center;gap:10px}
+.lg h2 i{width:12px;height:12px;border-radius:4px;background:var(--c);flex:none}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.lk{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--ink);text-decoration:none;min-height:56px}
+.lk:hover{border-color:var(--c)}
+.lk .av{width:34px;height:34px;border-radius:10px;background:var(--c);color:#fff;font-weight:800;display:grid;place-items:center;flex:none;font-size:15px}
+.lk b{display:block;font-size:15px;line-height:1.25}.lk small{color:var(--mute);font-size:13px}
+.lk .ar{margin-left:auto;color:var(--mute);flex:none}
+.none{color:var(--mute);padding:16px 0}
+</style>
+<section id="v-sxoleio" class="view" hidden>
+  <div class="sband"><div class="wrap"><h1>Το σχολείο μας</h1><p>Όλες οι σελίδες του blog, πλατφόρμες και επικοινωνία.</p></div></div>
+  <main class="wrap">
+    <div class="ccard" id="ccard"></div>
+    <input class="srch" id="srch" type="search" placeholder="Αναζήτηση… (π.χ. e-me, ρομποτική, κανονισμός)" aria-label="Αναζήτηση συνδέσμων">
+    <div class="lg" id="links"></div>
+  </main>
+</section>
+
 <style>
 footer{color:var(--mute);font-size:13px;padding:30px 0 40px}
 footer a{color:inherit}
@@ -175,7 +207,7 @@ footer a{color:inherit}
 <footer class="wrap">
   <p>Πρόγραμμα: <a href="https://blogs.sch.gr/7dimptol/599-2/" target="_blank" rel="noopener">blog σχολείου</a> · <a href="https://blogs.sch.gr/7dimptol/files/2026/11/PROGRAMMA-THLEKPAIDEYSHS-26-27.pdf" target="_blank" rel="noopener">PDF 2026-27</a> (αν κάτι διαφέρει, ισχύει το PDF). Καιρός: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
   <p>Οι ειδοποιήσεις έρχονται όσο η εφαρμογή είναι ανοιχτή (και στο παρασκήνιο). iPhone: Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας».</p>
-  <p>Έκδοση 2.1.0 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM · <a href="admin.html">Διαχείριση</a></p>
+  <p>Έκδοση 2.2.0 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM · <a href="admin.html">Διαχείριση</a></p>
 </footer>
 <div class="toast" id="toast"></div>
 
@@ -206,7 +238,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;
 $('instBtn').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;$('instBtn').hidden=true};
 
 /* ---------- πλοήγηση ---------- */
-const VIEWS=['anakoinoseis','programma'];
+const VIEWS=['anakoinoseis','programma','sxoleio'];
 function route(){let v=location.hash.slice(1);if(!VIEWS.includes(v))v='anakoinoseis';
   VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.v===v?'page':'false'));
@@ -272,7 +304,7 @@ async function loadAnn(){
   $('annUpd').textContent=(off?'Χωρίς σύνδεση · ':'')+'Τελευταίος έλεγχος: '+new Date().toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'})}
 
 /* ---------- τηλεκπαίδευση ---------- */
-const {W,S,C,P,D,COL}=window.TLK;
+const {W,S,C,P,D,COL,SCHOOL,LINKS}=window.TLK;
 const SAPI='https://api.github.com/repos/nikkpap/7oDimotiko/contents/subjects.json?ref=main';
 let SUBJ=st.get('subj',{});
 let cls=st.get('cls','Α'),selDay=0,fired={},cur=null;if(!C[cls])cls='Α';
@@ -320,6 +352,13 @@ async function loadSubj(){let d=null;
   try{const r=await fetch(SAPI,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}
   if(!d){try{const r=await fetch('subjects.json?t='+Date.now(),{cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}}
   if(d&&d.classes){SUBJ=d.classes;st.set('subj',SUBJ);tick.last=null;tick();renderList()}}
+/* ---------- σχολείο ---------- */
+{const s=SCHOOL;$('ccard').innerHTML=`<div><div class="ad">${esc(s.name)}</div><div class="cm">${esc(s.addr)} · Τηλ. ${esc(s.telTxt)}<br>${esc(s.contact)}</div></div><div class="crow"><a class="btn pri" href="tel:${esc(s.tel)}">Κλήση ${esc(s.telTxt)}</a><a class="btn ghost" href="${esc(s.map)}" target="_blank" rel="noopener">Χάρτης</a><a class="btn ghost" href="${esc(s.blog)}" target="_blank" rel="noopener">Blog σχολείου</a></div>`}
+const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ς/g,'σ');
+function renderLinks(q=''){const n=norm(q.trim());let any=false;
+  $('links').innerHTML=LINKS.map(g=>{const it=g.i.filter(x=>!n||norm(x[0]+' '+x[2]+' '+g.g).includes(n));if(!it.length)return'';any=true;
+    return`<section style="--c:${g.c}"><h2><i></i>${esc(g.g)}</h2><div class="lgrid">${it.map(x=>`<a class="lk" href="${esc(x[1])}" target="_blank" rel="noopener"><span class="av">${esc(x[0].replace(/[^A-Za-zΑ-Ωα-ωά-ώΆ-Ώ0-9]/g,'').charAt(0).toUpperCase())}</span><span><b>${esc(x[0])}</b>${x[2]?`<small>${esc(x[2])}</small>`:''}</span><span class="ar" aria-hidden="true">↗</span></a>`).join('')}</div></section>`}).join('')+(any?'':'<p class="none">Δεν βρέθηκε κάτι. Δοκίμασε άλλη λέξη.</p>')}
+$('srch').addEventListener('input',e=>renderLinks(e.target.value));renderLinks();
 /* ---------- εκκίνηση ---------- */
 const t0=schoolDay(new Date());selDay=t0<0?0:t0;
 chips();days();notifLabel();tick();renderList();route();
