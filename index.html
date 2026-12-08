@@ -94,6 +94,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset
 .ann-f a{color:var(--blue);font-weight:700}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:22px;text-align:center;color:var(--mute)}
 .upd{font-size:13px;color:var(--mute);margin-top:10px}
+.doc{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;color:var(--ink);text-decoration:none;min-height:60px}
+.doc .pdf{width:40px;height:48px;border-radius:6px;background:#dc2626;color:#fff;font-weight:800;font-size:12px;display:grid;place-items:end center;padding-bottom:6px;flex:none}
+.doc b{display:block}.doc small{color:var(--mute);font-weight:600}
+.doc .ar{margin-left:auto;color:var(--blue);font-weight:800;white-space:nowrap}
 </style>
 <section id="v-anakoinoseis" class="view" hidden>
   <div class="band"><div class="wrap">
@@ -106,6 +110,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset
     <div class="sec-h"><h2>Ανακοινώσεις</h2><button class="ghost" id="bellBtn">Ειδοποιήσεις: Όχι</button></div>
     <ul class="annl" id="ann"><li class="empty">Φόρτωση ανακοινώσεων…</li></ul>
     <div class="upd" id="annUpd"></div>
+    <div id="docsWrap" hidden><div class="sec-h" style="margin-top:26px"><h2>Έγγραφα</h2></div><ul class="annl" id="docs"></ul></div>
   </main>
 </section>
 
@@ -159,6 +164,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset
       <div class="cd" id="nowCd"></div>
       <a class="btn join" id="joinBtn" href="#" target="_blank" rel="noopener">Σύνδεση στο μάθημα</a>
       <div class="row">
+        <a class="btn ghost" id="pdfBtn" href="https://blogs.sch.gr/7dimptol/files/2026/11/PROGRAMMA-THLEKPAIDEYSHS-26-27.pdf" target="_blank" rel="noopener">Πρόγραμμα PDF</a>
         <button class="ghost" id="copyBtn">Αντιγραφή συνδέσμου</button>
         <button class="ghost" id="notifBtn">Ειδοποιήσεις: Όχι</button>
         <button class="ghost" id="instBtn" hidden>Εγκατάσταση στην οθόνη</button>
@@ -221,7 +227,7 @@ footer a{color:inherit}
 <footer class="wrap">
   <p>Πρόγραμμα: <a href="https://blogs.sch.gr/7dimptol/599-2/" target="_blank" rel="noopener">blog σχολείου</a> · <a href="https://blogs.sch.gr/7dimptol/files/2026/11/PROGRAMMA-THLEKPAIDEYSHS-26-27.pdf" target="_blank" rel="noopener">PDF 2026-27</a> (αν κάτι διαφέρει, ισχύει το PDF). Καιρός: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
   <p>Οι ειδοποιήσεις έρχονται όσο η εφαρμογή είναι ανοιχτή (και στο παρασκήνιο). iPhone: Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας».</p>
-  <p>Έκδοση 2.3.0 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM · <a href="admin.html">Διαχείριση</a></p>
+  <p>Έκδοση 2.4.0 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM · <a href="admin.html">Διαχείριση</a></p>
 </footer>
 <div class="toast" id="toast"></div>
 
@@ -296,7 +302,7 @@ function renderAnn(){
   const list=items.filter(alive).sort((a,b)=>(!!b.pinned-!!a.pinned)||String(b.date).localeCompare(String(a.date)));
   if(!list.length){$('ann').innerHTML='<li class="empty">Δεν υπάρχουν ενεργές ανακοινώσεις αυτή τη στιγμή.</li>';updBadge();return}
   $('ann').innerHTML=list.map(a=>{const lv=LV[a.level]||LV.info,u=safeUrl(a.link);
-    return`<li class="ann" style="--c:${lv[1]}"><div class="ann-h"><span class="tag">${lv[0]}</span><span>${esc(fdate(a.date))}</span>${fresh.has(a.id)?'<span class="nw">Νέο</span>':''}</div><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p>${(a.source||u)?`<div class="ann-f">${a.source?`<span>Πηγή: ${esc(a.source)}</span>`:''}${u?`<a href="${esc(u)}" target="_blank" rel="noopener">Περισσότερα</a>`:''}</div>`:''}</li>`}).join('');
+    return`<li class="ann" style="--c:${lv[1]}"><div class="ann-h"><span class="tag">${lv[0]}</span><span>${esc(fdate(a.date))}</span>${fresh.has(a.id)?'<span class="nw">Νέο</span>':''}</div><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p>${(a.source||u)?`<div class="ann-f">${a.source?`<span>Πηγή: ${esc(a.source)}</span>`:''}${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${/\.pdf($|\?)/i.test(u)?'Άνοιγμα PDF':'Περισσότερα'}</a>`:''}</div>`:''}</li>`}).join('');
   updBadge()}
 function unseen(){return items.filter(alive).filter(a=>!seen.has(a.id))}
 function updBadge(){const n=unseen().length,b=$('newBadge');b.hidden=!n;b.textContent=n}
@@ -380,6 +386,19 @@ function renderArch(q=''){const n=norm(q.trim());const list=POSTS.filter(x=>!n||
   $('arch').innerHTML=`<section style="--c:#0f172a"><h2><i></i>Ιστολόγιο σχολείου · ${list.length} άρθρα</h2>${ys.map((y,i)=>{const ms=Object.keys(by[y]).map(Number).sort((a,b)=>b-a),cnt=ms.reduce((s,m)=>s+by[y][m].length,0);
     return`<details class="yr"${i===0||n?' open':''}><summary>${y} <small>${cnt} άρθρα</small></summary>${ms.map(m=>`<div class="mo"><h3>${MN[m-1]} ${y}</h3>${by[y][m].map(x=>`<a class="po" href="${esc(SCHOOL.blog+x[2])}" target="_blank" rel="noopener"><span>${x[0].slice(8,10)}/${x[0].slice(5,7)}</span><b>${esc(x[1])}</b></a>`).join('')}</div>`).join('')}</details>`}).join('')}</section>`}
 $('srch').addEventListener('input',e=>{renderLinks(e.target.value);renderArch(e.target.value)});renderLinks();renderArch();
+/* ---------- έγγραφα ---------- */
+const DAPI='https://api.github.com/repos/nikkpap/7oDimotiko/contents/docs.json?ref=main';
+const KIND={programma:'Πρόγραμμα τηλεκπαίδευσης',doc:'Έγγραφο'};
+function docUrl(f){return /^https?:/i.test(f)?f:new URL(f,location.href).href}
+function renderDocs(items){const list=(items||[]).filter(x=>x&&x.file&&x.title).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  $('docsWrap').hidden=!list.length;
+  $('docs').innerHTML=list.map(x=>`<li><a class="doc" href="${esc(docUrl(x.file))}" target="_blank" rel="noopener"><span class="pdf">PDF</span><span><b>${esc(x.title)}</b><small>${esc(KIND[x.kind]||KIND.doc)} · ${esc(fdate(x.date))}</small></span><span class="ar">Άνοιγμα</span></a></li>`).join('');
+  const pr=list.find(x=>x.kind==='programma');if(pr)$('pdfBtn').href=docUrl(pr.file)}
+async function loadDocs(){let d=null;
+  try{const r=await fetch(DAPI,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}
+  if(!d){try{const r=await fetch('docs.json?t='+Date.now(),{cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}}
+  if(!d)d=st.get('docs',null);else st.set('docs',d);
+  if(d)renderDocs(Array.isArray(d)?d:d.items)}
 /* ---------- εκκίνηση ---------- */
 const t0=schoolDay(new Date());selDay=t0<0?0:t0;
 chips();days();notifLabel();tick();renderList();route();
@@ -387,6 +406,7 @@ setInterval(tick,1000);
 loadWx();setInterval(loadWx,15*60000);
 loadAnn();setInterval(loadAnn,3*60000);
 loadSubj();setInterval(loadSubj,10*60000);
+loadDocs();setInterval(loadDocs,5*60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadAnn();if(!$('v-anakoinoseis').hidden)markSeen()}});
 }
 </script>

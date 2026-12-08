@@ -1,6 +1,6 @@
-// 7ο Δημοτικό v2.3.0 — offline cache (μόνο ίδια προέλευση) + κλικ ειδοποιήσεων
-const CACHE='tlk-v2.3.0';
-const FILES=['./','./index.html','./admin.html','./data.js','./subjects.json','./announcements.json','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+// 7ο Δημοτικό v2.4.0 — offline cache (μόνο ίδια προέλευση) + κλικ ειδοποιήσεων
+const CACHE='tlk-v2.4.0';
+const FILES=['./','./index.html','./admin.html','./data.js','./subjects.json','./announcements.json','./docs.json','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
