@@ -175,10 +175,11 @@ footer a{color:inherit}
 <footer class="wrap">
   <p>Πρόγραμμα: <a href="https://blogs.sch.gr/7dimptol/599-2/" target="_blank" rel="noopener">blog σχολείου</a> · <a href="https://blogs.sch.gr/7dimptol/files/2026/11/PROGRAMMA-THLEKPAIDEYSHS-26-27.pdf" target="_blank" rel="noopener">PDF 2026-27</a> (αν κάτι διαφέρει, ισχύει το PDF). Καιρός: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
   <p>Οι ειδοποιήσεις έρχονται όσο η εφαρμογή είναι ανοιχτή (και στο παρασκήνιο). iPhone: Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας».</p>
-  <p>Έκδοση 2.0.0 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM · <a href="admin.html">Διαχείριση</a></p>
+  <p>Έκδοση 2.1.0 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM · <a href="admin.html">Διαχείριση</a></p>
 </footer>
 <div class="toast" id="toast"></div>
 
+<script src="data.js"></script>
 <script>
 {
 /* ---------- κοινά ---------- */
@@ -271,13 +272,11 @@ async function loadAnn(){
   $('annUpd').textContent=(off?'Χωρίς σύνδεση · ':'')+'Τελευταίος έλεγχος: '+new Date().toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'})}
 
 /* ---------- τηλεκπαίδευση ---------- */
-const W='https://mineduprimary.webex.com/meet/';
-const S={EN:['Αγγλικά','Ειρήνη Λιάκου','https://minedusecondary.webex.com/meet/renliak','#dc2626'],PL:['Πληροφορική','Αλεξάνδρα Χριστοφορίδου',W+'calexandra','#0891b2'],GY:['Φυσική Αγωγή','Γιάννης Βακαδάρης',W+'vakadaris','#16a34a'],MO:['Μουσική','Εβελίνα Παπά',W+'evelpapa','#9333ea'],EI:['Εικαστικά','Σοφία Γκαργκάλα',W+'sgkargkala','#ea580c'],TH:['Θεατρική Αγωγή','Αναστασία Κωλέση',W+'ankolesi','#db2777'],GE:['Γερμανικά','Ευαγγελία Καραστέργιου',W+'evkaraste','#ca8a04'],FR:['Γαλλικά','Παρασκευή Σταθά',W+'pstatha','#4f46e5']};
-const C={'Α':{t:['Βασιλική Λιάπτση','vliaptsi'],w:['T T GY TH T','T PL T T GY','T EN T T T','T T T MO T','T T T EI EN']},'Β':{t:['Άννα Ποζίδου','annpozidou'],w:['T T T MO TH','T T GY T T','PL T T T EN','T T T T T','T T EN GY EI']},'Γ':{t:['Δάφνη Στεργιοπούλου','stedafni'],w:['T EN T T GY','T T T PL T','T T EN T T','T T T GY EI','T T MO T TH']},'Δ':{t:['Τάσος Ιωαννίδης','ioantas'],w:['T T MO T EN','T T T T PL','T GY T T T','T T GY T T','EN T EI TH T']},'Ε':{t:['Αθηνά Φώτη','fotiathi'],w:['T T EN T T','T T PL GY T','T T T GY T','T T T EI T','T EN GE GE T']},'ΣΤ':{t:['Δημήτρης Σωτηριάδης','disotiri'],w:['EN T T GY T','T T T T FR','EN PL T T T','T T EI T MO','T T GY T T']}};
-const P=[[8,15,8,45],[8,55,9,25],[9,35,10,5],[10,15,10,45],[10,55,11,25]];
-const D=['Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή'];
+const {W,S,C,P,D,COL}=window.TLK;
+const SAPI='https://api.github.com/repos/nikkpap/7oDimotiko/contents/subjects.json?ref=main';
+let SUBJ=st.get('subj',{});
 let cls=st.get('cls','Α'),selDay=0,fired={},cur=null;if(!C[cls])cls='Α';
-function lesson(c,d,p){const code=C[c].w[d].split(' ')[p];if(code==='T')return{n:'Δάσκαλος/α τάξης',t:C[c].t[0],u:W+C[c].t[1],col:'#1d4ed8'};const s=S[code];return{n:s[0],t:s[1],u:s[2],col:s[3]}}
+function lesson(c,d,p){const code=C[c].w[d].split(' ')[p];if(code==='T'){const sj=((SUBJ[c]||[])[d]||[])[p]||'';return{n:sj||'Μάθημα τάξης',t:C[c].t[0],u:W+C[c].t[1],col:COL[sj]||'#1d4ed8'}}const s=S[code];return{n:s[0],t:s[1],u:s[2],col:s[3]}}
 function at(d,h,m){const x=new Date(d);x.setHours(h,m,0,0);return x}
 function schoolDay(now){const g=now.getDay();return g>=1&&g<=5?g-1:-1}
 function findNow(now){for(let k=0;k<8;k++){const day=new Date(now);day.setDate(now.getDate()+k);const d=schoolDay(day);if(d<0)continue;
@@ -317,12 +316,17 @@ document.addEventListener('click',e=>{
   const go=e.target.closest('[data-u]');if(go){copy(go.dataset.u)}});
 $('copyBtn').onclick=()=>copy($('joinBtn').dataset.u||'',$('nowSubj').textContent);
 
+async function loadSubj(){let d=null;
+  try{const r=await fetch(SAPI,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}
+  if(!d){try{const r=await fetch('subjects.json?t='+Date.now(),{cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}}
+  if(d&&d.classes){SUBJ=d.classes;st.set('subj',SUBJ);tick.last=null;tick();renderList()}}
 /* ---------- εκκίνηση ---------- */
 const t0=schoolDay(new Date());selDay=t0<0?0:t0;
 chips();days();notifLabel();tick();renderList();route();
 setInterval(tick,1000);
 loadWx();setInterval(loadWx,15*60000);
 loadAnn();setInterval(loadAnn,3*60000);
+loadSubj();setInterval(loadSubj,10*60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadAnn();if(!$('v-anakoinoseis').hidden)markSeen()}});
 }
 </script>

@@ -39,6 +39,12 @@ button,a.btn{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:
 .msg{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:700;display:none}
 .msg.on{display:block}.msg.ok{background:light-dark(#dcfce7,#0f3a22);color:light-dark(#14532d,#bbf7d0)}.msg.err{background:light-dark(#fee2e2,#4a1414);color:light-dark(#7f1d1d,#fecaca)}
 small{color:var(--mute)}
+[hidden]{display:none!important}
+.sday{margin-top:14px}.sday h3{font-size:16px;margin:0 0 6px}
+.srow{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;align-items:center;margin-top:6px}
+.srow b{font-variant-numeric:tabular-nums;font-size:14px}
+.fixed{min-height:46px;display:flex;align-items:center;padding:0 12px;border-radius:12px;background:var(--blue2);font-weight:700;color:var(--mute)}
+@media(min-width:760px){#sGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.srow{grid-template-columns:minmax(0,1fr)}.srow b{font-size:12px;color:var(--mute)}}
 code{background:var(--blue2);padding:1px 6px;border-radius:6px}
 footer{color:var(--mute);font-size:13px;padding:24px 0 40px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -91,6 +97,17 @@ footer{color:var(--mute);font-size:13px;padding:24px 0 40px}
   <div class="msg" id="msg"></div>
 </section>
 
+<section class="card" id="subjCard">
+  <h2>Μαθήματα τάξης (ώρες δασκάλου)</h2>
+  <small>Το PDF του σχολείου δεν γράφει μάθημα στις ώρες του δασκάλου. Συμπλήρωσέ τα εδώ μία φορά και θα τα βλέπουν όλοι οι γονείς. Οι ώρες ειδικοτήτων (Αγγλικά κ.λπ.) είναι ήδη γνωστές.</small>
+  <label for="sCls">Τάξη</label>
+  <select id="sCls"></select>
+  <datalist id="sList"></datalist>
+  <div id="sGrid"></div>
+  <div class="bar"><button class="pri" id="sSave">Αποθήκευση μαθημάτων</button></div>
+  <div class="msg" id="sMsg"></div>
+</section>
+
 <section class="card">
   <h2>Ανακοινώσεις (<span id="cnt">0</span>)</h2>
   <small>Οι ληγμένες φαίνονται αχνές· οι γονείς δεν τις βλέπουν.</small>
@@ -99,12 +116,13 @@ footer{color:var(--mute);font-size:13px;padding:24px 0 40px}
 </section>
 </div>
 </main>
-<footer class="wrap">Έκδοση 2.0.0 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM</footer>
+<footer class="wrap">Έκδοση 2.1.0 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM</footer>
 
+<script src="data.js"></script>
 <script>
 {
 const OWNER='nikkpap',REPO='7oDimotiko',PATH='announcements.json',BR='main';
-const API=`https://api.github.com/repos/${OWNER}/${REPO}/contents/${PATH}`;
+const APIB=`https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LV={urgent:['Σημαντικό','#b91c1c'],info:['Ενημέρωση','#1d4ed8'],ok:['Καλά νέα','#15803d']};
@@ -120,12 +138,12 @@ function alive(a){const e=pd(a.expires);if(!e)return true;e.setHours(23,59,59);r
 const b64e=s=>btoa(unescape(encodeURIComponent(s)));
 const b64d=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,''))));
 function show(el,t,ok){const m=$(el);m.textContent=t;m.className='msg on '+(ok?'ok':'err')}
-async function gh(method,body){const r=await fetch(API+(method==='GET'?'?ref='+BR+'&t='+Date.now():''),{method,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
+async function gh(method,body,path=PATH){const r=await fetch(APIB+path+(method==='GET'?'?ref='+BR+'&t='+Date.now():''),{method,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined});
   if(!r.ok){let t='';try{t=(await r.json()).message}catch(e){}const err=new Error(t||('HTTP '+r.status));err.status=r.status;throw err}return r.json()}
-async function load(){const j=await gh('GET');data=JSON.parse(b64d(j.content));if(Array.isArray(data))data={items:data};data.items=data.items||[];return j.sha}
+async function load(){const j=await gh('GET',null,PATH);data=JSON.parse(b64d(j.content));if(Array.isArray(data))data={items:data};data.items=data.items||[];return j.sha}
 async function commit(mutate,message){
   for(let i=0;i<2;i++){try{const sha=await load();mutate(data);data.updated=new Date().toISOString();
-      await gh('PUT',{message,branch:BR,sha,content:b64e(JSON.stringify(data,null,2)+'\n')});render();return true}
+      await gh('PUT',{message,branch:BR,sha,content:b64e(JSON.stringify(data,null,2)+'\n')},PATH);render();return true}
     catch(e){if(e.status===409&&i===0)continue;throw e}}}
 function render(){
   const list=[...data.items].sort((a,b)=>(!!b.pinned-!!a.pinned)||String(b.date).localeCompare(String(a.date)));
@@ -138,7 +156,7 @@ const TPL={
  snow:()=>{const t=tomorrow(),d=grDate(t);return{title:`Κλειστά τα σχολεία ${d} λόγω χιονόπτωσης`,body:`Λόγω χιονόπτωσης, αναστέλλεται τη ${d} η λειτουργία των σχολικών μονάδων του Δήμου Εορδαίας.`,level:'urgent',source:'Δήμος Εορδαίας',date:today(),expires:ymd(t),pinned:true}},
  remote:()=>({title:'Τηλεκπαίδευση σήμερα',body:'Τα μαθήματα γίνονται σήμερα με τηλεκπαίδευση, σύμφωνα με το πρόγραμμα. Μπείτε από την καρτέλα «Τηλεκπαίδευση» και πατήστε «Σύνδεση».',level:'info',source:'7ο Δημοτικό Πτολεμαΐδας',date:today(),expires:today(),pinned:true}),
  late:()=>({title:'Καθυστερημένη έναρξη μαθημάτων',body:'Λόγω παγετού τα σχολεία θα ανοίξουν σήμερα στις 10:00.',level:'urgent',source:'Δήμος Εορδαίας',date:today(),expires:today(),pinned:true})};
-async function enter(){$('login').hidden=true;$('app').hidden=false;resetForm();try{await load();render()}catch(e){show('msg','Σφάλμα φόρτωσης: '+e.message,false)}}
+async function enter(){$('login').hidden=true;$('app').hidden=false;resetForm();try{await load();render()}catch(e){show('msg','Σφάλμα φόρτωσης: '+e.message,false)}try{await sLoad()}catch(e){}sRender()}
 $('loginBtn').onclick=async()=>{token=$('tok').value.trim();if(!token){show('loginMsg','Επικόλλησε τον κωδικό πρώτα.',false);return}
   $('loginBtn').disabled=true;show('loginMsg','Έλεγχος…',true);
   try{await load();try{localStorage.setItem('tlk_gh',token)}catch(e){}await enter()}
@@ -165,6 +183,26 @@ document.addEventListener('click',async e=>{
   const pn=e.target.closest('[data-pin]');if(pn){const id=pn.dataset.pin;pn.disabled=true;try{await commit(d=>{const a=d.items.find(x=>x.id===id);if(a)a.pinned=!a.pinned},'Ανακοίνωση: καρφίτσωμα');show('msg','Έγινε.',true)}catch(er){show('msg','Σφάλμα: '+er.message,false)}return}
   const dl=e.target.closest('[data-del]');if(dl){if(dl.dataset.sure!=='1'){dl.dataset.sure='1';dl.textContent='Σίγουρα; Πάτα ξανά';setTimeout(()=>{dl.dataset.sure='';dl.textContent='Διαγραφή'},4000);return}
     const id=dl.dataset.del;dl.disabled=true;try{await commit(d=>{d.items=d.items.filter(x=>x.id!==id)},'Ανακοίνωση: διαγραφή');if(editId===id)resetForm();show('msg','Διαγράφηκε.',true)}catch(er){show('msg','Σφάλμα: '+er.message,false)}}});
+
+/* ---------- μαθήματα τάξης ---------- */
+const {C,S,P,D,SUBJECTS}=window.TLK;const SPATH='subjects.json';
+let sdata={classes:{}};
+const pad2=n=>String(n).padStart(2,'0');
+$('sCls').innerHTML=Object.keys(C).map(k=>`<option value="${k}">${k}΄ τάξη · ${C[k].t[0]}</option>`).join('');
+$('sList').innerHTML=SUBJECTS.map(s=>`<option value="${esc(s)}">`).join('');
+function sGet(c){const g=sdata.classes[c]||[];return D.map((_,d)=>P.map((_,p)=>((g[d]||[])[p])||''))}
+function sRender(){const c=$('sCls').value,g=sGet(c);
+  $('sGrid').innerHTML=D.map((dn,d)=>`<div class="sday"><h3>${dn}</h3>${P.map((t,p)=>{const code=C[c].w[d].split(' ')[p];
+    return`<div class="srow"><b>${pad2(t[0])}:${pad2(t[1])}</b>${code==='T'?`<input list="sList" data-d="${d}" data-p="${p}" value="${esc(g[d][p])}" placeholder="π.χ. Γλώσσα" aria-label="${dn} ${p+1}η ώρα">`:`<div class="fixed">${esc(S[code][0])}</div>`}</div>`}).join('')}</div>`).join('')}
+async function sLoad(){try{const j=await gh('GET',null,SPATH);sdata=JSON.parse(b64d(j.content));sdata.classes=sdata.classes||{};return j.sha}catch(e){if(e.status===404){sdata={classes:{}};return null}throw e}}
+$('sCls').onchange=sRender;
+$('sSave').onclick=async()=>{const c=$('sCls').value,btn=$('sSave');btn.disabled=true;show('sMsg','Αποθήκευση…',true);
+  const vals=D.map(()=>P.map(()=>''));document.querySelectorAll('#sGrid input').forEach(i=>{vals[+i.dataset.d][+i.dataset.p]=i.value.trim()});
+  try{for(let k=0;k<2;k++){try{const sha=await sLoad();sdata.classes[c]=vals;sdata.updated=new Date().toISOString();
+        const body={message:`Μαθήματα ${c}΄ τάξης`,branch:BR,content:b64e(JSON.stringify(sdata,null,1)+'\n')};if(sha)body.sha=sha;
+        await gh('PUT',body,SPATH);break}catch(e){if(e.status===409&&k===0)continue;throw e}}
+    sRender();show('sMsg',`Αποθηκεύτηκαν τα μαθήματα της ${c}΄ τάξης.`,true)}
+  catch(e){show('sMsg','Δεν αποθηκεύτηκε: '+e.message,false)}btn.disabled=false};
 if(token)enter();else resetForm();
 }
 </script>
