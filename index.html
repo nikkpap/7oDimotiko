@@ -148,6 +148,28 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset
 .go2{background:var(--blue);color:#fff;font-weight:700;font-size:14px;padding:8px 12px}
 .cp{background:var(--blue2);color:var(--ink);font-weight:700;font-size:14px;padding:8px 12px}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--blue2);border-radius:14px;padding:4px;margin-top:22px}
+.seg button{background:transparent;color:var(--ink);font-weight:800;font-size:14px;border-radius:11px;min-height:42px;padding:6px 4px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px rgba(15,23,42,.15)}
+.tcs{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.tc,.sc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;transition:box-shadow .3s}
+.tc.flash{box-shadow:0 0 0 3px var(--yel)}
+.tch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ta{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:grid;place-items:center;flex:none}
+.tn{flex:1 1 160px}.tn b{display:block;font-size:17px}.tn small{color:var(--mute);font-weight:700}
+.lv{background:light-dark(#dcfce7,#0f3a22);color:light-dark(#166534,#bbf7d0);font-weight:800;font-size:13px;border-radius:99px;padding:3px 10px}
+.tg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.tag2{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
+.tag2 i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.hrs{color:var(--mute);font-size:13px;font-weight:700;margin-left:auto}
+.tc details{margin-top:10px}.tc summary{cursor:pointer;font-weight:800;color:var(--blue);min-height:32px}
+.tday{display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 10px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.tday span{grid-column:2}.tday i{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums;margin-right:8px;color:var(--mute)}
+.trow{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.sh{display:flex;align-items:center;gap:10px}.sh i{width:14px;height:14px;border-radius:4px;background:var(--c);flex:none}.sh b{font-size:17px}
+.sts{margin-top:8px;font-size:14px;color:var(--mute)}
+.tlink{color:inherit;font-weight:700;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+@media(max-width:420px){.tday{grid-template-columns:72px minmax(0,1fr)}}
 @media(max-width:420px){.it{grid-template-columns:64px minmax(0,1fr) auto;gap:8px}.it.t2{grid-template-columns:minmax(0,1fr) auto}.it.t2 .cp{display:none}}
 </style>
 <section id="v-programma" class="view" hidden>
@@ -171,11 +193,18 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset
       </div>
       <div class="alert" id="alert"></div>
     </section>
-    <h2 id="dayTitle">Πρόγραμμα</h2>
-    <div class="days" id="days" role="group" aria-label="Ημέρα"></div>
-    <ul class="list" id="list"></ul>
-    <h2>Εκπαιδευτικοί της τάξης</h2>
-    <ul class="list" id="teachers"></ul>
+    <div class="seg" role="group" aria-label="Προβολή">
+      <button data-pv="taxi">Η τάξη μου</button><button data-pv="daskaloi">Εκπαιδευτικοί</button><button data-pv="mathimata">Μαθήματα</button>
+    </div>
+    <div id="pv-taxi">
+      <h2 id="dayTitle">Πρόγραμμα</h2>
+      <div class="days" id="days" role="group" aria-label="Ημέρα"></div>
+      <ul class="list" id="list"></ul>
+      <h2>Εκπαιδευτικοί της τάξης</h2>
+      <ul class="list" id="teachers"></ul>
+    </div>
+    <div id="pv-daskaloi" hidden><h2>Όλοι οι εκπαιδευτικοί</h2><ul class="tcs" id="tlist"></ul></div>
+    <div id="pv-mathimata" hidden><h2>Όλα τα μαθήματα</h2><ul class="tcs" id="slist"></ul></div>
   </main>
 </section>
 
@@ -227,7 +256,7 @@ footer a{color:inherit}
 <footer class="wrap">
   <p>Πρόγραμμα: <a href="https://blogs.sch.gr/7dimptol/599-2/" target="_blank" rel="noopener">blog σχολείου</a> · <a href="https://blogs.sch.gr/7dimptol/files/2026/11/PROGRAMMA-THLEKPAIDEYSHS-26-27.pdf" target="_blank" rel="noopener">PDF 2026-27</a> (αν κάτι διαφέρει, ισχύει το PDF). Καιρός: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
   <p>Οι ειδοποιήσεις έρχονται όσο η εφαρμογή είναι ανοιχτή (και στο παρασκήνιο). iPhone: Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας».</p>
-  <p>Έκδοση 2.4.1 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM · <a href="admin.html">Διαχείριση</a></p>
+  <p>Έκδοση 2.5.0 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM · <a href="admin.html">Διαχείριση</a></p>
 </footer>
 <div class="toast" id="toast"></div>
 
@@ -323,55 +352,81 @@ async function loadAnn(){
   if(!$('v-anakoinoseis').hidden&&!document.hidden)markSeen();
   $('annUpd').textContent=(off?'Χωρίς σύνδεση · ':'')+'Τελευταίος έλεγχος: '+new Date().toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'})}
 
-/* ---------- τηλεκπαίδευση ---------- */
-const {W,S,C,P,D,COL,SCHOOL,LINKS,POSTS}=window.TLK;
-const SAPI='https://api.github.com/repos/nikkpap/7oDimotiko/contents/subjects.json?ref=main';
-let SUBJ=st.get('subj',{});
-let cls=st.get('cls','Α'),selDay=0,fired={},cur=null;if(!C[cls])cls='Α';
-function lesson(c,d,p){const code=C[c].w[d].split(' ')[p];if(code==='T'){const sj=((SUBJ[c]||[])[d]||[])[p]||'';return{n:sj||'Μάθημα τάξης',t:C[c].t[0],u:W+C[c].t[1],col:COL[sj]||'#1d4ed8'}}const s=S[code];return{n:s[0],t:s[1],u:s[2],col:s[3]}}
+/* ---------- τηλεκπαίδευση (δεδομένα από schedule.json) ---------- */
+const {SCHOOL,LINKS,POSTS}=window.TLK;
+const SCAPI='https://api.github.com/repos/nikkpap/7oDimotiko/contents/schedule.json?ref=main';
+let SCH=st.get('sch',null),P=[],D=['Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή'],ORDER=[];
+let cls=st.get('cls','Α'),selDay=0,fired={},cur=null,pview=st.get('pview','taxi');
+function prepSch(){if(!SCH)return;P=(SCH.periods||[]).map(x=>{const a=x[0].split(':'),b=x[1].split(':');return[+a[0],+a[1],+b[0],+b[1]]});
+  D=SCH.days||D;ORDER=SCH.order||Object.keys(SCH.classes||{});if(!ORDER.includes(cls))cls=ORDER[0]||'Α'}
+const TT=id=>(SCH&&SCH.teachers||[]).find(t=>t.id===id)||{name:'',role:'',link:''};
+const SCOL=n=>((SCH&&SCH.subjects||[]).find(s=>s.name===n)||{}).color||'#1d4ed8';
+function cell(c,d,p){const k=SCH&&SCH.classes[c];if(!k)return null;return((k.grid||[])[d]||[])[p]||{s:'',t:k.homeroom}}
+function lesson(c,d,p){const x=cell(c,d,p)||{};const t=TT(x.t||(SCH.classes[c]||{}).homeroom);return{n:x.s||'Μάθημα τάξης',t:t.name,u:t.link||'',col:x.s?SCOL(x.s):'#1d4ed8',tid:t.id}}
 function at(d,h,m){const x=new Date(d);x.setHours(h,m,0,0);return x}
 function schoolDay(now){const g=now.getDay();return g>=1&&g<=5?g-1:-1}
-function findNow(now){for(let k=0;k<8;k++){const day=new Date(now);day.setDate(now.getDate()+k);const d=schoolDay(day);if(d<0)continue;
-  for(let p=0;p<5;p++){const s=at(day,P[p][0],P[p][1]),e=at(day,P[p][2],P[p][3]);if(e>now)return{d,p,s,e,live:s<=now,day}}}return null}
-async function copy(u,label){try{await navigator.clipboard.writeText(u);toast('Αντιγράφηκε'+(label?': '+label:''))}catch(e){
+function findNow(now){if(!P.length)return null;for(let k=0;k<8;k++){const day=new Date(now);day.setDate(now.getDate()+k);const d=schoolDay(day);if(d<0)continue;
+  for(let p=0;p<P.length;p++){const s=at(day,P[p][0],P[p][1]),e=at(day,P[p][2],P[p][3]);if(e>now)return{d,p,s,e,live:s<=now,day}}}return null}
+async function copy(u,label){if(!u){toast('Δεν υπάρχει σύνδεσμος');return}try{await navigator.clipboard.writeText(u);toast('Αντιγράφηκε'+(label?': '+label:''))}catch(e){
   const ta=document.createElement('textarea');ta.value=u;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?'Αντιγράφηκε':'Δεν επιτράπηκε η αντιγραφή')}}
 function fmt(ms){const s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h} ώρ. ${m} λεπ.`:`${m}:${pad(x)}`}
-function chips(){$('chips').innerHTML=Object.keys(C).map(k=>`<button class="chip" aria-pressed="${k===cls}" data-c="${k}">${k}΄</button>`).join('')}
-function days(){$('days').innerHTML=D.map((n,i)=>`<button class="day" aria-pressed="${i===selDay}" data-d="${i}">${n}</button>`).join('')}
-function renderList(){
+function chips(){$('chips').innerHTML=ORDER.map(k=>`<button class="chip" aria-pressed="${k===cls}" data-c="${esc(k)}">${esc(k)}΄</button>`).join('');$('chips').style.gridTemplateColumns=`repeat(${Math.max(ORDER.length,1)},minmax(0,1fr))`}
+function days(){$('days').innerHTML=D.map((n,i)=>`<button class="day" aria-pressed="${i===selDay}" data-d="${i}">${esc(n)}</button>`).join('')}
+function segs(){document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pv===pview));['taxi','daskaloi','mathimata'].forEach(v=>$('pv-'+v).hidden=v!==pview)}
+function goBtns(u,label){return`<button class="cp" data-cp="${esc(u)}" data-lbl="${esc(label)}">Αντιγραφή</button><a class="btn go2" href="${esc(u)}" target="_blank" rel="noopener" data-u="${esc(u)}">Μπες</a>`}
+function renderList(){if(!SCH)return;
   const now=new Date(),today=schoolDay(now);
   $('dayTitle').textContent=`Πρόγραμμα ${cls}΄ τάξης`;
   $('list').innerHTML=P.map((t,p)=>{const l=lesson(cls,selDay,p);let c='';
     if(selDay===today){const e=at(now,t[2],t[3]);if(now>=e)c='past';else if(cur&&cur.p===p&&cur.d===today&&cur.day.toDateString()===now.toDateString())c='cur'}
-    return`<li class="it ${c}"><div class="tm">${hm(t[0],t[1])}<small>έως ${hm(t[2],t[3])}</small></div><div class="nm"><span class="dot" style="background:${l.col}"></span>${esc(l.n)}<small>${esc(l.t)}</small></div><a class="btn go2" href="${esc(l.u)}" target="_blank" rel="noopener" data-u="${esc(l.u)}">Μπες</a></li>`}).join('');
-  const seenT=new Map();seenT.set(C[cls].t[0],{n:'Δάσκαλος/α τάξης',u:W+C[cls].t[1]});
-  C[cls].w.join(' ').split(' ').forEach(k=>{if(k!=='T'&&!seenT.has(S[k][1]))seenT.set(S[k][1],{n:S[k][0],u:S[k][2]})});
-  $('teachers').innerHTML=[...seenT].map(([t,v])=>`<li class="it t2"><div class="nm">${esc(t)}<small>${esc(v.n)}</small></div><button class="cp" data-cp="${esc(v.u)}">Αντιγραφή</button><a class="btn go2" href="${esc(v.u)}" target="_blank" rel="noopener" data-u="${esc(v.u)}">Μπες</a></li>`).join('')}
-function tick(){
+    return`<li class="it ${c}"><div class="tm">${hm(t[0],t[1])}<small>έως ${hm(t[2],t[3])}</small></div><div class="nm"><span class="dot" style="background:${esc(l.col)}"></span>${esc(l.n)}<small>${esc(l.t)}</small></div><a class="btn go2" href="${esc(l.u)}" target="_blank" rel="noopener" data-u="${esc(l.u)}">Μπες</a></li>`}).join('');
+  const ids=[];const k=SCH.classes[cls];if(k){ids.push(k.homeroom);k.grid.flat().forEach(x=>{if(x&&x.t&&!ids.includes(x.t))ids.push(x.t)})}
+  $('teachers').innerHTML=ids.map(id=>{const t=TT(id);return`<li class="it t2"><div class="nm"><a href="#programma" class="tlink" data-tj="${esc(id)}">${esc(t.name)}</a><small>${esc(t.role)}</small></div>${goBtns(t.link,t.name)}</li>`}).join('')}
+/* όλα τα μαθήματα ενός εκπαιδευτικού */
+function slotsOf(id){const out=[];ORDER.forEach(c=>{const k=SCH.classes[c];(k.grid||[]).forEach((row,d)=>row.forEach((x,p)=>{const tid=(x&&x.t)||k.homeroom;if(tid===id)out.push({c,d,p,s:(x&&x.s)||'Μάθημα τάξης'})}))});return out}
+function liveNow(){const now=new Date(),d=schoolDay(now);if(d<0)return-1;for(let p=0;p<P.length;p++){if(now>=at(now,P[p][0],P[p][1])&&now<at(now,P[p][2],P[p][3]))return p}return-1}
+function renderTeachers(){if(!SCH)return;const lp=liveNow(),td=schoolDay(new Date());
+  $('tlist').innerHTML=(SCH.teachers||[]).map(t=>{const sl=slotsOf(t.id);const cl=[...new Set(sl.map(x=>x.c))],sj=[...new Set(sl.map(x=>x.s))];
+    const now=sl.find(x=>x.d===td&&x.p===lp);
+    const rows=D.map((dn,d)=>{const r=sl.filter(x=>x.d===d).sort((a,b)=>a.p-b.p);return r.length?`<div class="tday"><b>${esc(dn)}</b>${r.map(x=>`<span><i>${hm(P[x.p][0],P[x.p][1])}</i>${esc(x.c)}΄ · ${esc(x.s)}</span>`).join('')}</div>`:''}).join('');
+    return`<li class="tc" id="t-${esc(t.id)}"><div class="tch"><div class="ta">${esc((t.name||'?').split(' ').map(w=>w[0]).join('').slice(0,2))}</div><div class="tn"><b>${esc(t.name)}</b><small>${esc(t.role)}</small></div>${now?`<span class="lv">Τώρα: ${esc(now.c)}΄ · ${esc(now.s)}</span>`:''}</div>
+    <div class="tg">${cl.map(c=>`<span class="tag2">${esc(c)}΄ τάξη</span>`).join('')}${sj.map(s=>`<span class="tag2" style="--c:${esc(SCOL(s))}"><i></i>${esc(s)}</span>`).join('')}<span class="hrs">${sl.length} ${sl.length===1?'ώρα':'ώρες'}/εβδ.</span></div>
+    <details><summary>Εβδομαδιαίο πρόγραμμα</summary>${rows||'<p class="none">Καμία ώρα.</p>'}</details>
+    <div class="trow">${goBtns(t.link,t.name)}</div></li>`}).join('')}
+function renderSubjects(){if(!SCH)return;const map={};
+  ORDER.forEach(c=>{const k=SCH.classes[c];(k.grid||[]).forEach((row,d)=>row.forEach((x,p)=>{const s=(x&&x.s)||'Μάθημα τάξης',tid=(x&&x.t)||k.homeroom;(map[s]=map[s]||{n:0,cls:new Set(),t:new Set()});map[s].n++;map[s].cls.add(c);map[s].t.add(tid)}))});
+  const names=Object.keys(map).sort((a,b)=>map[b].n-map[a].n);
+  $('slist').innerHTML=names.map(s=>{const m=map[s];return`<li class="sc" style="--c:${esc(s==='Μάθημα τάξης'?'#94a3b8':SCOL(s))}"><div class="sh"><i></i><b>${esc(s)}</b><span class="hrs">${m.n} ${m.n===1?'ώρα':'ώρες'}/εβδ.</span></div>
+    <div class="tg">${[...m.cls].map(c=>`<span class="tag2">${esc(c)}΄</span>`).join('')}</div>
+    <div class="sts">${[...m.t].map(id=>{const t=TT(id);return`<a href="#programma" class="tlink" data-tj="${esc(id)}">${esc(t.name)}</a>`}).join(' · ')}</div></li>`}).join('')}
+function renderAllProg(){prepSch();chips();days();segs();renderList();renderTeachers();renderSubjects();tick.last=null;tick()}
+function tick(){if(!SCH)return;
   const now=new Date(),n=findNow(now);cur=n;if(!n)return;
   const l=lesson(cls,n.d,n.p),sameDay=n.day.toDateString()===now.toDateString();
   const when=n.live?`Τώρα · ${n.p+1}η ώρα`:`Επόμενο · ${sameDay?'σήμερα':D[n.d]} ${hm(P[n.p][0],P[n.p][1])}`;
   $('nowLbl').textContent=when;$('nowSubj').textContent=l.n;$('nowTeach').textContent=l.t;
   const cd=$('nowCd');cd.classList.toggle('live',n.live);
   cd.textContent=n.live?`Σε εξέλιξη · τελειώνει σε ${fmt(n.e-now)}`:`Ξεκινά σε ${fmt(n.s-now)}`;
-  $('joinBtn').href=l.u;$('joinBtn').dataset.u=l.u;
+  $('joinBtn').href=l.u||'#';$('joinBtn').dataset.u=l.u;
   $('miniL').textContent=`${cls}΄ τάξη · ${when}`;$('miniT').textContent=l.n+(n.live?' · σε εξέλιξη':'');
   if(notif&&sameDay){const mins=(n.s-now)/60000,key=n.day.toDateString()+n.p;
     if(mins<=5&&mins>0&&!fired[key+'a']){fired[key+'a']=1;lessonAlert(`Σε 5 λεπτά: ${l.n}`,`${l.t} · πάτα για σύνδεση`,l.u)}
     if(n.live&&(now-n.s)<60000&&!fired[key+'b']){fired[key+'b']=1;lessonAlert(`Ξεκίνησε: ${l.n}`,`${l.t} · πάτα για σύνδεση`,l.u)}}
-  const key2=n.d+'-'+n.p+cls;if(tick.last!==key2){tick.last=key2;renderList()}}
+  const key2=n.d+'-'+n.p+cls+(n.live?1:0);if(tick.last!==key2){tick.last=key2;renderList();renderTeachers()}}
 function lessonAlert(title,body,u){const a=$('alert');a.textContent=title+' · '+body;a.classList.add('on');setTimeout(()=>a.classList.remove('on'),90000);beep();sysNotify(title,body,u)}
 document.addEventListener('click',e=>{
+  const sg=e.target.closest('[data-pv]');if(sg){pview=sg.dataset.pv;st.set('pview',pview);segs();return}
+  const tj=e.target.closest('[data-tj]');if(tj){e.preventDefault();pview='daskaloi';st.set('pview',pview);segs();const el=$('t-'+tj.dataset.tj);if(el){el.querySelector('details').open=true;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}return}
   const ch=e.target.closest('[data-c]');if(ch){cls=ch.dataset.c;st.set('cls',cls);chips();tick.last=null;tick();renderList();return}
   const dy=e.target.closest('[data-d]');if(dy){selDay=+dy.dataset.d;days();renderList();return}
-  const cp=e.target.closest('[data-cp]');if(cp){copy(cp.dataset.cp);return}
-  const go=e.target.closest('[data-u]');if(go){copy(go.dataset.u)}});
+  const cp=e.target.closest('[data-cp]');if(cp){copy(cp.dataset.cp,cp.dataset.lbl);return}
+  const go=e.target.closest('[data-u]');if(go){if(!go.dataset.u){e.preventDefault();toast('Δεν υπάρχει σύνδεσμος');return}copy(go.dataset.u)}});
 $('copyBtn').onclick=()=>copy($('joinBtn').dataset.u||'',$('nowSubj').textContent);
-
-async function loadSubj(){let d=null;
-  try{const r=await fetch(SAPI,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}
-  if(!d){try{const r=await fetch('subjects.json?t='+Date.now(),{cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}}
-  if(d&&d.classes){SUBJ=d.classes;st.set('subj',SUBJ);tick.last=null;tick();renderList()}}
+async function loadSch(){let d=null;
+  try{const r=await fetch(SCAPI,{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}
+  if(!d){try{const r=await fetch('schedule.json?t='+Date.now(),{cache:'no-store'});if(r.ok)d=await r.json()}catch(e){}}
+  if(d&&d.classes){const ch=JSON.stringify(d)!==JSON.stringify(SCH);SCH=d;st.set('sch',d);if(ch)renderAllProg()}
+  else if(!SCH)$('nowSubj').textContent='Το πρόγραμμα δεν φορτώθηκε'}
 /* ---------- σχολείο ---------- */
 {const s=SCHOOL;$('ccard').innerHTML=`<div><div class="ad">${esc(s.name)}</div><div class="cm">${esc(s.addr)} · Τηλ. ${esc(s.telTxt)}<br>${esc(s.contact)}</div></div><div class="crow"><a class="btn pri" href="tel:${esc(s.tel)}">Κλήση ${esc(s.telTxt)}</a><a class="btn ghost" href="${esc(s.map)}" target="_blank" rel="noopener">Χάρτης</a><a class="btn ghost" href="${esc(s.blog)}" target="_blank" rel="noopener">Blog σχολείου</a></div>`}
 const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ς/g,'σ');
@@ -401,11 +456,11 @@ async function loadDocs(){let d=null;
   if(d)renderDocs(Array.isArray(d)?d:d.items)}
 /* ---------- εκκίνηση ---------- */
 const t0=schoolDay(new Date());selDay=t0<0?0:t0;
-chips();days();notifLabel();tick();renderList();route();
+prepSch();renderAllProg();notifLabel();route();
 setInterval(tick,1000);
 loadWx();setInterval(loadWx,15*60000);
 loadAnn();setInterval(loadAnn,3*60000);
-loadSubj();setInterval(loadSubj,10*60000);
+loadSch();setInterval(loadSch,5*60000);
 loadDocs();setInterval(loadDocs,5*60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){loadAnn();if(!$('v-anakoinoseis').hidden)markSeen()}});
 }

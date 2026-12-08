@@ -1,0 +1,894 @@
+{
+ "updated": "2026-12-08T11:20:00+02:00",
+ "year": "2026-27",
+ "source": "https://blogs.sch.gr/7dimptol/599-2/",
+ "periods": [
+  [
+   "08:15",
+   "08:45"
+  ],
+  [
+   "08:55",
+   "09:25"
+  ],
+  [
+   "09:35",
+   "10:05"
+  ],
+  [
+   "10:15",
+   "10:45"
+  ],
+  [
+   "10:55",
+   "11:25"
+  ]
+ ],
+ "days": [
+  "Δευτέρα",
+  "Τρίτη",
+  "Τετάρτη",
+  "Πέμπτη",
+  "Παρασκευή"
+ ],
+ "order": [
+  "Α",
+  "Β",
+  "Γ",
+  "Δ",
+  "Ε",
+  "ΣΤ"
+ ],
+ "teachers": [
+  {
+   "id": "liaptsi",
+   "name": "Βασιλική Λιάπτση",
+   "role": "Δασκάλα Α΄ τάξης",
+   "link": "https://minedu-primary.webex.com/meet/vliaptsi"
+  },
+  {
+   "id": "pozidou",
+   "name": "Άννα Ποζίδου",
+   "role": "Δασκάλα Β΄ τάξης",
+   "link": "https://minedu-primary.webex.com/meet/annpozidou"
+  },
+  {
+   "id": "stergiopoulou",
+   "name": "Δάφνη Στεργιοπούλου",
+   "role": "Δασκάλα Γ΄ τάξης",
+   "link": "https://minedu-primary.webex.com/meet/stedafni"
+  },
+  {
+   "id": "ioannidis",
+   "name": "Τάσος Ιωαννίδης",
+   "role": "Δάσκαλος Δ΄ τάξης",
+   "link": "https://minedu-primary.webex.com/meet/ioantas"
+  },
+  {
+   "id": "foti",
+   "name": "Αθηνά Φώτη",
+   "role": "Δασκάλα Ε΄ τάξης",
+   "link": "https://minedu-primary.webex.com/meet/fotiathi"
+  },
+  {
+   "id": "sotiriadis",
+   "name": "Δημήτρης Σωτηριάδης",
+   "role": "Δάσκαλος ΣΤ΄ τάξης",
+   "link": "https://minedu-primary.webex.com/meet/disotiri"
+  },
+  {
+   "id": "liakou",
+   "name": "Ειρήνη Λιάκου",
+   "role": "Αγγλικά",
+   "link": "https://minedu-secondary.webex.com/meet/renliak"
+  },
+  {
+   "id": "christoforidou",
+   "name": "Αλεξάνδρα Χριστοφορίδου",
+   "role": "Πληροφορική",
+   "link": "https://minedu-primary.webex.com/meet/calexandra"
+  },
+  {
+   "id": "vakadaris",
+   "name": "Γιάννης Βακαδάρης",
+   "role": "Φυσική Αγωγή",
+   "link": "https://minedu-primary.webex.com/meet/vakadaris"
+  },
+  {
+   "id": "papa",
+   "name": "Εβελίνα Παπά",
+   "role": "Μουσική",
+   "link": "https://minedu-primary.webex.com/meet/evelpapa"
+  },
+  {
+   "id": "gkargkala",
+   "name": "Σοφία Γκαργκάλα",
+   "role": "Εικαστικά",
+   "link": "https://minedu-primary2.webex.com/meet/sgkargkala"
+  },
+  {
+   "id": "kolesi",
+   "name": "Αναστασία Κωλέση",
+   "role": "Θεατρική Αγωγή",
+   "link": "https://minedu-primary.webex.com/meet/ankolesi"
+  },
+  {
+   "id": "karastergiou",
+   "name": "Ευαγγελία Καραστέργιου",
+   "role": "Γερμανικά",
+   "link": "https://minedu-primary.webex.com/meet/evkaraste"
+  },
+  {
+   "id": "statha",
+   "name": "Παρασκευή Σταθά",
+   "role": "Γαλλικά",
+   "link": "https://minedu-primary.webex.com/meet/pstatha"
+  }
+ ],
+ "subjects": [
+  {
+   "name": "Γλώσσα",
+   "color": "#2563eb"
+  },
+  {
+   "name": "Μαθηματικά",
+   "color": "#7c3aed"
+  },
+  {
+   "name": "Μελέτη Περιβάλλοντος",
+   "color": "#059669"
+  },
+  {
+   "name": "Ιστορία",
+   "color": "#b45309"
+  },
+  {
+   "name": "Γεωγραφία",
+   "color": "#0d9488"
+  },
+  {
+   "name": "Φυσικά",
+   "color": "#0284c7"
+  },
+  {
+   "name": "Θρησκευτικά",
+   "color": "#a16207"
+  },
+  {
+   "name": "Κοινωνική & Πολιτική Αγωγή",
+   "color": "#be185d"
+  },
+  {
+   "name": "Εργαστήρια Δεξιοτήτων",
+   "color": "#65a30d"
+  },
+  {
+   "name": "Ευέλικτη Ζώνη",
+   "color": "#475569"
+  },
+  {
+   "name": "Αγγλικά",
+   "color": "#dc2626"
+  },
+  {
+   "name": "Πληροφορική",
+   "color": "#0891b2"
+  },
+  {
+   "name": "Φυσική Αγωγή",
+   "color": "#16a34a"
+  },
+  {
+   "name": "Μουσική",
+   "color": "#9333ea"
+  },
+  {
+   "name": "Εικαστικά",
+   "color": "#ea580c"
+  },
+  {
+   "name": "Θεατρική Αγωγή",
+   "color": "#db2777"
+  },
+  {
+   "name": "Γερμανικά",
+   "color": "#ca8a04"
+  },
+  {
+   "name": "Γαλλικά",
+   "color": "#4f46e5"
+  }
+ ],
+ "classes": {
+  "Α": {
+   "homeroom": "liaptsi",
+   "grid": [
+    [
+     {
+      "s": "",
+      "t": "liaptsi"
+     },
+     {
+      "s": "",
+      "t": "liaptsi"
+     },
+     {
+      "s": "Φυσική Αγωγή",
+      "t": "vakadaris"
+     },
+     {
+      "s": "Θεατρική Αγωγή",
+      "t": "kolesi"
+     },
+     {
+      "s": "",
+      "t": "liaptsi"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "liaptsi"
+     },
+     {
+      "s": "Πληροφορική",
+      "t": "christoforidou"
+     },
+     {
+      "s": "",
+      "t": "liaptsi"
+     },
+     {
+      "s": "",
+      "t": "liaptsi"
+     },
+     {
+      "s": "Φυσική Αγωγή",
+      "t": "vakadaris"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "liaptsi"
+     },
+     {
+      "s": "Αγγλικά",
+      "t": "liakou"
+     },
+     {
+      "s": "",
+      "t": "liaptsi"
+     },
+     {
+      "s": "",
+      "t": "liaptsi"
+     },
+     {
+      "s": "",
+      "t": "liaptsi"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "liaptsi"
+     },
+     {
+      "s": "",
+      "t": "liaptsi"
+     },
+     {
+      "s": "",
+      "t": "liaptsi"
+     },
+     {
+      "s": "Μουσική",
+      "t": "papa"
+     },
+     {
+      "s": "",
+      "t": "liaptsi"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "liaptsi"
+     },
+     {
+      "s": "",
+      "t": "liaptsi"
+     },
+     {
+      "s": "",
+      "t": "liaptsi"
+     },
+     {
+      "s": "Εικαστικά",
+      "t": "gkargkala"
+     },
+     {
+      "s": "Αγγλικά",
+      "t": "liakou"
+     }
+    ]
+   ]
+  },
+  "Β": {
+   "homeroom": "pozidou",
+   "grid": [
+    [
+     {
+      "s": "",
+      "t": "pozidou"
+     },
+     {
+      "s": "",
+      "t": "pozidou"
+     },
+     {
+      "s": "",
+      "t": "pozidou"
+     },
+     {
+      "s": "Μουσική",
+      "t": "papa"
+     },
+     {
+      "s": "Θεατρική Αγωγή",
+      "t": "kolesi"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "pozidou"
+     },
+     {
+      "s": "",
+      "t": "pozidou"
+     },
+     {
+      "s": "Φυσική Αγωγή",
+      "t": "vakadaris"
+     },
+     {
+      "s": "",
+      "t": "pozidou"
+     },
+     {
+      "s": "",
+      "t": "pozidou"
+     }
+    ],
+    [
+     {
+      "s": "Πληροφορική",
+      "t": "christoforidou"
+     },
+     {
+      "s": "",
+      "t": "pozidou"
+     },
+     {
+      "s": "",
+      "t": "pozidou"
+     },
+     {
+      "s": "",
+      "t": "pozidou"
+     },
+     {
+      "s": "Αγγλικά",
+      "t": "liakou"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "pozidou"
+     },
+     {
+      "s": "",
+      "t": "pozidou"
+     },
+     {
+      "s": "",
+      "t": "pozidou"
+     },
+     {
+      "s": "",
+      "t": "pozidou"
+     },
+     {
+      "s": "",
+      "t": "pozidou"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "pozidou"
+     },
+     {
+      "s": "",
+      "t": "pozidou"
+     },
+     {
+      "s": "Αγγλικά",
+      "t": "liakou"
+     },
+     {
+      "s": "Φυσική Αγωγή",
+      "t": "vakadaris"
+     },
+     {
+      "s": "Εικαστικά",
+      "t": "gkargkala"
+     }
+    ]
+   ]
+  },
+  "Γ": {
+   "homeroom": "stergiopoulou",
+   "grid": [
+    [
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     },
+     {
+      "s": "Αγγλικά",
+      "t": "liakou"
+     },
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     },
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     },
+     {
+      "s": "Φυσική Αγωγή",
+      "t": "vakadaris"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     },
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     },
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     },
+     {
+      "s": "Πληροφορική",
+      "t": "christoforidou"
+     },
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     },
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     },
+     {
+      "s": "Αγγλικά",
+      "t": "liakou"
+     },
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     },
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     },
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     },
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     },
+     {
+      "s": "Φυσική Αγωγή",
+      "t": "vakadaris"
+     },
+     {
+      "s": "Εικαστικά",
+      "t": "gkargkala"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     },
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     },
+     {
+      "s": "Μουσική",
+      "t": "papa"
+     },
+     {
+      "s": "",
+      "t": "stergiopoulou"
+     },
+     {
+      "s": "Θεατρική Αγωγή",
+      "t": "kolesi"
+     }
+    ]
+   ]
+  },
+  "Δ": {
+   "homeroom": "ioannidis",
+   "grid": [
+    [
+     {
+      "s": "",
+      "t": "ioannidis"
+     },
+     {
+      "s": "",
+      "t": "ioannidis"
+     },
+     {
+      "s": "Μουσική",
+      "t": "papa"
+     },
+     {
+      "s": "",
+      "t": "ioannidis"
+     },
+     {
+      "s": "Αγγλικά",
+      "t": "liakou"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "ioannidis"
+     },
+     {
+      "s": "",
+      "t": "ioannidis"
+     },
+     {
+      "s": "",
+      "t": "ioannidis"
+     },
+     {
+      "s": "",
+      "t": "ioannidis"
+     },
+     {
+      "s": "Πληροφορική",
+      "t": "christoforidou"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "ioannidis"
+     },
+     {
+      "s": "Φυσική Αγωγή",
+      "t": "vakadaris"
+     },
+     {
+      "s": "",
+      "t": "ioannidis"
+     },
+     {
+      "s": "",
+      "t": "ioannidis"
+     },
+     {
+      "s": "",
+      "t": "ioannidis"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "ioannidis"
+     },
+     {
+      "s": "",
+      "t": "ioannidis"
+     },
+     {
+      "s": "Φυσική Αγωγή",
+      "t": "vakadaris"
+     },
+     {
+      "s": "",
+      "t": "ioannidis"
+     },
+     {
+      "s": "",
+      "t": "ioannidis"
+     }
+    ],
+    [
+     {
+      "s": "Αγγλικά",
+      "t": "liakou"
+     },
+     {
+      "s": "",
+      "t": "ioannidis"
+     },
+     {
+      "s": "Εικαστικά",
+      "t": "gkargkala"
+     },
+     {
+      "s": "Θεατρική Αγωγή",
+      "t": "kolesi"
+     },
+     {
+      "s": "",
+      "t": "ioannidis"
+     }
+    ]
+   ]
+  },
+  "Ε": {
+   "homeroom": "foti",
+   "grid": [
+    [
+     {
+      "s": "",
+      "t": "foti"
+     },
+     {
+      "s": "",
+      "t": "foti"
+     },
+     {
+      "s": "Αγγλικά",
+      "t": "liakou"
+     },
+     {
+      "s": "",
+      "t": "foti"
+     },
+     {
+      "s": "",
+      "t": "foti"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "foti"
+     },
+     {
+      "s": "",
+      "t": "foti"
+     },
+     {
+      "s": "Πληροφορική",
+      "t": "christoforidou"
+     },
+     {
+      "s": "Φυσική Αγωγή",
+      "t": "vakadaris"
+     },
+     {
+      "s": "",
+      "t": "foti"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "foti"
+     },
+     {
+      "s": "",
+      "t": "foti"
+     },
+     {
+      "s": "",
+      "t": "foti"
+     },
+     {
+      "s": "Φυσική Αγωγή",
+      "t": "vakadaris"
+     },
+     {
+      "s": "",
+      "t": "foti"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "foti"
+     },
+     {
+      "s": "",
+      "t": "foti"
+     },
+     {
+      "s": "",
+      "t": "foti"
+     },
+     {
+      "s": "Εικαστικά",
+      "t": "gkargkala"
+     },
+     {
+      "s": "",
+      "t": "foti"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "foti"
+     },
+     {
+      "s": "Αγγλικά",
+      "t": "liakou"
+     },
+     {
+      "s": "Γερμανικά",
+      "t": "karastergiou"
+     },
+     {
+      "s": "Γερμανικά",
+      "t": "karastergiou"
+     },
+     {
+      "s": "",
+      "t": "foti"
+     }
+    ]
+   ]
+  },
+  "ΣΤ": {
+   "homeroom": "sotiriadis",
+   "grid": [
+    [
+     {
+      "s": "Αγγλικά",
+      "t": "liakou"
+     },
+     {
+      "s": "",
+      "t": "sotiriadis"
+     },
+     {
+      "s": "",
+      "t": "sotiriadis"
+     },
+     {
+      "s": "Φυσική Αγωγή",
+      "t": "vakadaris"
+     },
+     {
+      "s": "",
+      "t": "sotiriadis"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "sotiriadis"
+     },
+     {
+      "s": "",
+      "t": "sotiriadis"
+     },
+     {
+      "s": "",
+      "t": "sotiriadis"
+     },
+     {
+      "s": "",
+      "t": "sotiriadis"
+     },
+     {
+      "s": "Γαλλικά",
+      "t": "statha"
+     }
+    ],
+    [
+     {
+      "s": "Αγγλικά",
+      "t": "liakou"
+     },
+     {
+      "s": "Πληροφορική",
+      "t": "christoforidou"
+     },
+     {
+      "s": "",
+      "t": "sotiriadis"
+     },
+     {
+      "s": "",
+      "t": "sotiriadis"
+     },
+     {
+      "s": "",
+      "t": "sotiriadis"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "sotiriadis"
+     },
+     {
+      "s": "",
+      "t": "sotiriadis"
+     },
+     {
+      "s": "Εικαστικά",
+      "t": "gkargkala"
+     },
+     {
+      "s": "",
+      "t": "sotiriadis"
+     },
+     {
+      "s": "Μουσική",
+      "t": "papa"
+     }
+    ],
+    [
+     {
+      "s": "",
+      "t": "sotiriadis"
+     },
+     {
+      "s": "",
+      "t": "sotiriadis"
+     },
+     {
+      "s": "Φυσική Αγωγή",
+      "t": "vakadaris"
+     },
+     {
+      "s": "",
+      "t": "sotiriadis"
+     },
+     {
+      "s": "",
+      "t": "sotiriadis"
+     }
+    ]
+   ]
+  }
+ }
+}
