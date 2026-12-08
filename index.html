@@ -36,15 +36,20 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset
 .top{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding-top:env(safe-area-inset-top);box-shadow:0 2px 12px rgba(0,0,0,.18)}
 .hd{display:flex;align-items:center;gap:12px;padding-top:10px;padding-bottom:6px}
 .hd img{width:40px;height:40px;border-radius:10px;flex:none}
-.hd b{display:block;font-size:17px;line-height:1.2}.hd span{font-size:13px;opacity:.8}
+.hd b{display:block;font-size:17px;line-height:1.2}.hdt{flex:1}
+.flags{display:flex;gap:8px;flex:none}
+.flag{width:42px;height:28px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.1);transform-origin:left center;animation:wave 5s ease-in-out infinite}
+.flag+.flag{animation-delay:-2.5s}
+@keyframes wave{0%,100%{transform:perspective(120px) rotateY(0deg) skewY(0deg)}50%{transform:perspective(120px) rotateY(-10deg) skewY(-1.5deg)}}
+@media(max-width:400px){.flag{width:34px;height:23px}.hd span{display:none}}.hd span{font-size:13px;opacity:.8}
 .tabs{display:flex;gap:6px;padding-bottom:10px}
 .tab{flex:1 1 0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:12px;color:#fff;text-decoration:none;font-weight:800;background:rgba(255,255,255,.12)}
 .tab[aria-current=page]{background:var(--yel);color:#1e1b0a}
-.tab{padding:0 4px;text-align:center;line-height:1.15}@media(max-width:430px){.tab{font-size:14px;gap:4px}}
+.tab{padding:0 4px;text-align:center;line-height:1.15}@media(max-width:430px){.tab{font-size:13px;gap:3px}.tabs{gap:4px}.badge{font-size:11px;padding:0 6px}}
 .badge{background:var(--red);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px;line-height:1.5}
 </style>
 <header class="top">
-  <div class="wrap hd"><img src="icon-192.png" alt=""><div><b>7ο Δημοτικό Πτολεμαΐδας</b><span>Ανακοινώσεις · Καιρός · Τηλεκπαίδευση</span></div></div>
+  <div class="wrap hd"><img src="icon-192.png" alt=""><div class="hdt"><b>7ο Δημοτικό Πτολεμαΐδας</b><span>Ανακοινώσεις · Καιρός · Τηλεκπαίδευση</span></div><div class="flags"><svg class="flag" viewBox="0 0 27 18" role="img" aria-label="Σημαία της Ελλάδας"><defs><linearGradient id="shg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".3" stop-color="#000" stop-opacity=".08"/><stop offset=".55" stop-color="#fff" stop-opacity=".16"/><stop offset=".8" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs><rect width="27" height="18" fill="#fff"/><rect y="0" width="27" height="2" fill="#0D5EAF"/><rect y="4" width="27" height="2" fill="#0D5EAF"/><rect y="8" width="27" height="2" fill="#0D5EAF"/><rect y="12" width="27" height="2" fill="#0D5EAF"/><rect y="16" width="27" height="2" fill="#0D5EAF"/><rect width="10" height="10" fill="#0D5EAF"/><rect x="4" width="2" height="10" fill="#fff"/><rect y="4" width="10" height="2" fill="#fff"/><rect width="27" height="18" fill="url(#shg)"/></svg><svg class="flag" viewBox="0 0 30 20" role="img" aria-label="Σημαία της Ευρωπαϊκής Ένωσης"><defs><linearGradient id="she" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".3" stop-color="#000" stop-opacity=".08"/><stop offset=".55" stop-color="#fff" stop-opacity=".16"/><stop offset=".8" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient></defs><rect width="30" height="20" fill="#003399"/><path d="M21.00,8.95 L21.24,9.68 L22.00,9.68 L21.38,10.12 L21.62,10.85 L21.00,10.40 L20.38,10.85 L20.62,10.12 L20.00,9.68 L20.76,9.68Z M20.20,11.95 L20.43,12.68 L21.19,12.68 L20.58,13.12 L20.81,13.85 L20.20,13.40 L19.58,13.85 L19.81,13.12 L19.20,12.68 L19.96,12.68Z M18.00,14.15 L18.24,14.87 L19.00,14.87 L18.38,15.32 L18.62,16.05 L18.00,15.60 L17.38,16.05 L17.62,15.32 L17.00,14.87 L17.76,14.87Z M15.00,14.95 L15.24,15.68 L16.00,15.68 L15.38,16.12 L15.62,16.85 L15.00,16.40 L14.38,16.85 L14.62,16.12 L14.00,15.68 L14.76,15.68Z M12.00,14.15 L12.24,14.87 L13.00,14.87 L12.38,15.32 L12.62,16.05 L12.00,15.60 L11.38,16.05 L11.62,15.32 L11.00,14.87 L11.76,14.87Z M9.80,11.95 L10.04,12.68 L10.80,12.68 L10.19,13.12 L10.42,13.85 L9.80,13.40 L9.19,13.85 L9.42,13.12 L8.81,12.68 L9.57,12.68Z M9.00,8.95 L9.24,9.68 L10.00,9.68 L9.38,10.12 L9.62,10.85 L9.00,10.40 L8.38,10.85 L8.62,10.12 L8.00,9.68 L8.76,9.68Z M9.80,5.95 L10.04,6.68 L10.80,6.68 L10.19,7.12 L10.42,7.85 L9.80,7.40 L9.19,7.85 L9.42,7.12 L8.81,6.68 L9.57,6.68Z M12.00,3.75 L12.24,4.48 L13.00,4.48 L12.38,4.93 L12.62,5.65 L12.00,5.20 L11.38,5.65 L11.62,4.93 L11.00,4.48 L11.76,4.48Z M15.00,2.95 L15.24,3.68 L16.00,3.68 L15.38,4.12 L15.62,4.85 L15.00,4.40 L14.38,4.85 L14.62,4.12 L14.00,3.68 L14.76,3.68Z M18.00,3.75 L18.24,4.48 L19.00,4.48 L18.38,4.93 L18.62,5.65 L18.00,5.20 L17.38,5.65 L17.62,4.93 L17.00,4.48 L17.76,4.48Z M20.20,5.95 L20.43,6.68 L21.19,6.68 L20.58,7.12 L20.81,7.85 L20.20,7.40 L19.58,7.85 L19.81,7.12 L19.20,6.68 L19.96,6.68Z" fill="#FFCC00"/><rect width="30" height="20" fill="url(#she)"/></svg></div></div>
   <nav class="wrap tabs" aria-label="Σελίδες">
     <a class="tab" href="#anakoinoseis" data-v="anakoinoseis">Ανακοινώσεις <span class="badge" id="newBadge" hidden>0</span></a>
     <a class="tab" href="#programma" data-v="programma">Τηλεκπαίδευση</a>
@@ -188,6 +193,14 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset
 .lk b{display:block;font-size:15px;line-height:1.25}.lk small{color:var(--mute);font-size:13px}
 .lk .ar{margin-left:auto;color:var(--mute);flex:none}
 .none{color:var(--mute);padding:16px 0}
+.yr{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-top:10px;overflow:hidden}
+.yr summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;padding:14px 16px;font-weight:800;font-size:18px;min-height:52px}
+.yr summary::-webkit-details-marker{display:none}
+.yr summary small{color:var(--mute);font-weight:700;font-size:14px}
+.yr summary::after{content:"+";font-size:22px;color:var(--mute);margin-left:auto}.yr[open] summary::after{content:"−"}
+.mo{padding:0 16px 10px}.mo h3{font-size:14px;color:var(--mute);margin:10px 0 6px;font-weight:800}
+.po{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none}
+.po:hover b{text-decoration:underline}.po span{color:var(--mute);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}.po b{font-weight:600;font-size:15px;line-height:1.35}
 </style>
 <section id="v-sxoleio" class="view" hidden>
   <div class="sband"><div class="wrap"><h1>Το σχολείο μας</h1><p>Όλες οι σελίδες του blog, πλατφόρμες και επικοινωνία.</p></div></div>
@@ -195,6 +208,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--yel);outline-offset
     <div class="ccard" id="ccard"></div>
     <input class="srch" id="srch" type="search" placeholder="Αναζήτηση… (π.χ. e-me, ρομποτική, κανονισμός)" aria-label="Αναζήτηση συνδέσμων">
     <div class="lg" id="links"></div>
+    <div class="lg" id="arch"></div>
   </main>
 </section>
 
@@ -207,7 +221,7 @@ footer a{color:inherit}
 <footer class="wrap">
   <p>Πρόγραμμα: <a href="https://blogs.sch.gr/7dimptol/599-2/" target="_blank" rel="noopener">blog σχολείου</a> · <a href="https://blogs.sch.gr/7dimptol/files/2026/11/PROGRAMMA-THLEKPAIDEYSHS-26-27.pdf" target="_blank" rel="noopener">PDF 2026-27</a> (αν κάτι διαφέρει, ισχύει το PDF). Καιρός: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.</p>
   <p>Οι ειδοποιήσεις έρχονται όσο η εφαρμογή είναι ανοιχτή (και στο παρασκήνιο). iPhone: Κοινοποίηση → «Προσθήκη στην οθόνη Αφετηρίας».</p>
-  <p>Έκδοση 2.2.0 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM · <a href="admin.html">Διαχείριση</a></p>
+  <p>Έκδοση 2.3.0 · Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM · <a href="admin.html">Διαχείριση</a></p>
 </footer>
 <div class="toast" id="toast"></div>
 
@@ -304,7 +318,7 @@ async function loadAnn(){
   $('annUpd').textContent=(off?'Χωρίς σύνδεση · ':'')+'Τελευταίος έλεγχος: '+new Date().toLocaleTimeString('el-GR',{hour:'2-digit',minute:'2-digit'})}
 
 /* ---------- τηλεκπαίδευση ---------- */
-const {W,S,C,P,D,COL,SCHOOL,LINKS}=window.TLK;
+const {W,S,C,P,D,COL,SCHOOL,LINKS,POSTS}=window.TLK;
 const SAPI='https://api.github.com/repos/nikkpap/7oDimotiko/contents/subjects.json?ref=main';
 let SUBJ=st.get('subj',{});
 let cls=st.get('cls','Α'),selDay=0,fired={},cur=null;if(!C[cls])cls='Α';
@@ -358,7 +372,14 @@ const norm=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/
 function renderLinks(q=''){const n=norm(q.trim());let any=false;
   $('links').innerHTML=LINKS.map(g=>{const it=g.i.filter(x=>!n||norm(x[0]+' '+x[2]+' '+g.g).includes(n));if(!it.length)return'';any=true;
     return`<section style="--c:${g.c}"><h2><i></i>${esc(g.g)}</h2><div class="lgrid">${it.map(x=>`<a class="lk" href="${esc(x[1])}" target="_blank" rel="noopener"><span class="av">${esc(x[0].replace(/[^A-Za-zΑ-Ωα-ωά-ώΆ-Ώ0-9]/g,'').charAt(0).toUpperCase())}</span><span><b>${esc(x[0])}</b>${x[2]?`<small>${esc(x[2])}</small>`:''}</span><span class="ar" aria-hidden="true">↗</span></a>`).join('')}</div></section>`}).join('')+(any?'':'<p class="none">Δεν βρέθηκε κάτι. Δοκίμασε άλλη λέξη.</p>')}
-$('srch').addEventListener('input',e=>renderLinks(e.target.value));renderLinks();
+const MN=['Ιανουάριος','Φεβρουάριος','Μάρτιος','Απρίλιος','Μάιος','Ιούνιος','Ιούλιος','Αύγουστος','Σεπτέμβριος','Οκτώβριος','Νοέμβριος','Δεκέμβριος'];
+function renderArch(q=''){const n=norm(q.trim());const list=POSTS.filter(x=>!n||norm(x[1]).includes(n));
+  if(!list.length){$('arch').innerHTML=n?'':'';return}
+  const by={};list.forEach(x=>{const y=x[0].slice(0,4),m=+x[0].slice(5,7);((by[y]=by[y]||{})[m]=by[y][m]||[]).push(x)});
+  const ys=Object.keys(by).sort().reverse();
+  $('arch').innerHTML=`<section style="--c:#0f172a"><h2><i></i>Ιστολόγιο σχολείου · ${list.length} άρθρα</h2>${ys.map((y,i)=>{const ms=Object.keys(by[y]).map(Number).sort((a,b)=>b-a),cnt=ms.reduce((s,m)=>s+by[y][m].length,0);
+    return`<details class="yr"${i===0||n?' open':''}><summary>${y} <small>${cnt} άρθρα</small></summary>${ms.map(m=>`<div class="mo"><h3>${MN[m-1]} ${y}</h3>${by[y][m].map(x=>`<a class="po" href="${esc(SCHOOL.blog+x[2])}" target="_blank" rel="noopener"><span>${x[0].slice(8,10)}/${x[0].slice(5,7)}</span><b>${esc(x[1])}</b></a>`).join('')}</div>`).join('')}</details>`}).join('')}</section>`}
+$('srch').addEventListener('input',e=>{renderLinks(e.target.value);renderArch(e.target.value)});renderLinks();renderArch();
 /* ---------- εκκίνηση ---------- */
 const t0=schoolDay(new Date());selDay=t0<0?0:t0;
 chips();days();notifLabel();tick();renderList();route();
