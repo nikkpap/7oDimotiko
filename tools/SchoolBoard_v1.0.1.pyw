@@ -11,7 +11,7 @@ https://nikkpap.github.io/7oDimotiko/
 Developed by Nikolaos K. Paridis (aka nikkpap) · ALU DEV TEAM
 """
 APP_NAME = "SchoolBoard"
-APP_VERSION = "1.0.0"
+APP_VERSION = "1.0.1"
 OWNER, REPO, BRANCH = "nikkpap", "7oDimotiko", "main"
 SITE = "https://nikkpap.github.io/7oDimotiko/"
 TOKEN_URL = "https://github.com/settings/personal-access-tokens/new"
@@ -96,7 +96,7 @@ def ensure_deps():
 ensure_deps()
 
 from PyQt6.QtCore import Qt, QTimer, QDate, QUrl, QObject, pyqtSignal, QSize, QRectF, QLocale
-from PyQt6.QtGui import QIcon, QPixmap, QPainter, QColor, QFont, QAction, QDesktopServices, QPainterPath
+from PyQt6.QtGui import QIcon, QPixmap, QPainter, QColor, QFont, QAction, QDesktopServices, QPainterPath, QPalette
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QTabWidget, QSplitter, QListWidget, QListWidgetItem, QVBoxLayout,
     QHBoxLayout, QFormLayout, QLabel, QLineEdit, QPlainTextEdit, QComboBox, QDateEdit, QCheckBox, QPushButton,
@@ -405,23 +405,40 @@ class UploadDialog(QDialog):
 
 # ════════════════════════ 8. Κύριο παράθυρο ════════════════════════
 STYLE = """
-QWidget{font-family:'Segoe UI';font-size:10.5pt}
-QMainWindow,QTabWidget::pane{background:#f4f7ff}
-QTabBar::tab{padding:9px 18px;font-weight:600;background:#dbe6ff;border-top-left-radius:8px;border-top-right-radius:8px;margin-right:3px}
+QWidget{font-family:'Segoe UI';font-size:10.5pt;color:#0f172a}
+QMainWindow,QWidget#page{background:#f4f7ff}
+QTabWidget::pane{background:#f4f7ff;border:0;border-top:2px solid #1d4ed8}
+QLabel,QCheckBox{color:#0f172a;background:transparent}
+QCheckBox::indicator{width:18px;height:18px;border:1px solid #94a3b8;border-radius:4px;background:white}
+QCheckBox::indicator:checked{background:#1d4ed8;border-color:#1d4ed8}
+QToolBar{background:white;border:0;border-bottom:1px solid #dbe3f3;spacing:6px;padding:4px}
+QToolBar QToolButton{color:#0f172a;padding:6px 10px;border-radius:6px}
+QToolBar QToolButton:hover{background:#dbe6ff}
+QStatusBar{background:white;color:#334155;border-top:1px solid #dbe3f3}
+QStatusBar QLabel{color:#64748b}
+QMessageBox,QDialog{background:#f4f7ff}
+QComboBox QAbstractItemView{background:white;color:#0f172a;selection-background-color:#fff7cc;selection-color:#0f172a}
+QCalendarWidget QWidget{color:#0f172a;background:white}
+QHeaderView::section{background:#eef3ff;color:#0f172a;border:0;border-bottom:1px solid #c7d2e8;padding:6px;font-weight:600}
+QTableWidget{gridline-color:#eef2f8;color:#0f172a;selection-background-color:#fff7cc;selection-color:#0f172a}
+QSplitter::handle{background:transparent}
+QScrollBar:vertical{background:#f1f5f9;width:10px}
+QScrollBar::handle:vertical{background:#cbd5e1;border-radius:5px;min-height:30px}
+QTabBar::tab{padding:9px 18px;font-weight:600;color:#1e3a8a;background:#dbe6ff;border-top-left-radius:8px;border-top-right-radius:8px;margin-right:3px}
 QTabBar::tab:selected{background:#1d4ed8;color:white}
-QLineEdit,QPlainTextEdit,QComboBox,QDateEdit{background:white;border:1px solid #c7d2e8;border-radius:8px;padding:6px}
+QLineEdit,QPlainTextEdit,QComboBox,QDateEdit{color:#0f172a;selection-background-color:#facc15;selection-color:#0f172a;background:white;border:1px solid #c7d2e8;border-radius:8px;padding:6px}
 QLineEdit:focus,QPlainTextEdit:focus,QComboBox:focus,QDateEdit:focus{border:2px solid #facc15}
-QPushButton{background:#dbe6ff;border:0;border-radius:8px;padding:8px 14px;font-weight:600}
+QPushButton{color:#0f172a;background:#dbe6ff;border:0;border-radius:8px;padding:8px 14px;font-weight:600}
 QPushButton:hover{background:#c7d7ff}
 QPushButton#pri{background:#facc15;color:#1e1b0a;font-size:12pt;padding:11px 18px}
 QPushButton#pri:hover{background:#fde047}
 QPushButton#dan{background:#fee2e2;color:#991b1b}
 QPushButton#tpl{background:white;border:1px solid #c7d2e8;font-weight:500;padding:6px 10px}
-QListWidget,QTableWidget{background:white;border:1px solid #c7d2e8;border-radius:8px}
+QListWidget,QTableWidget{color:#0f172a;background:white;border:1px solid #c7d2e8;border-radius:8px}
 QListWidget::item{padding:8px;border-bottom:1px solid #eef2f8}
 QListWidget::item:selected{background:#fff7cc;color:#0f172a}
-QGroupBox{font-weight:700;border:1px solid #c7d2e8;border-radius:10px;margin-top:12px;padding:12px 10px 10px;background:white}
-QGroupBox::title{subcontrol-origin:margin;left:10px;padding:0 4px}
+QGroupBox{font-weight:700;color:#1d4ed8;border:1px solid #c7d2e8;border-radius:10px;margin-top:22px;padding:18px 14px 14px;background:white}
+QGroupBox::title{subcontrol-origin:margin;subcontrol-position:top left;left:12px;top:2px;padding:0 6px;color:#1d4ed8;background:#f4f7ff}
 QFrame#phone{background:#0f172a;border-radius:26px;padding:10px}
 QLabel#drop{border:2px dashed #93a8d8;border-radius:12px;color:#475569;padding:18px;background:#f8faff;font-size:11pt}
 """
@@ -527,6 +544,7 @@ class Main(QMainWindow):
     # ───────── καρτέλα ανακοινώσεων ─────────
     def _build_ann_tab(self):
         w = QWidget()
+        w.setObjectName("page")
         root = QHBoxLayout(w)
         sp = QSplitter()
         root.addWidget(sp)
@@ -847,6 +865,7 @@ class Main(QMainWindow):
     # ───────── καρτέλα εγγράφων ─────────
     def _build_docs_tab(self):
         w = QWidget()
+        w.setObjectName("page")
         l = QVBoxLayout(w)
         l.addWidget(QLabel("<b style='font-size:13pt'>Έγγραφα PDF στο site</b> &nbsp; Το πιο πρόσφατο «Πρόγραμμα τηλεκπαίδευσης» μπαίνει αυτόματα στο κουμπί «Πρόγραμμα PDF»."))
         self.drop = QLabel("Σύρε εδώ ένα PDF από τον υπολογιστή σου — ή πάτα «Ανέβασμα PDF…»")
@@ -1012,6 +1031,7 @@ class Main(QMainWindow):
     # ───────── ρυθμίσεις ─────────
     def _build_settings_tab(self):
         w = QWidget()
+        w.setObjectName("page")
         l = QHBoxLayout(w)
         g1 = QGroupBox("Κλειδί GitHub (μία φορά)")
         v = QVBoxLayout(g1)
@@ -1036,7 +1056,7 @@ class Main(QMainWindow):
         row.addWidget(self.tok, 1)
         row.addWidget(show)
         v.addLayout(row)
-        bs = QPushButton("Αποθήκευση & έλεγχος")
+        bs = QPushButton("Αποθήκευση && έλεγχος")
         bs.setObjectName("pri")
         bs.clicked.connect(self.save_token)
         v.addWidget(bs)
@@ -1195,6 +1215,24 @@ class Main(QMainWindow):
         e.accept()
 
 
+def apply_theme(app):
+    try:  # Qt 6.8+: αγνόησε το σκούρο θέμα των Windows
+        app.styleHints().setColorScheme(Qt.ColorScheme.Light)
+    except Exception:
+        pass
+    pal = QPalette()
+    for role, col in [(QPalette.ColorRole.Window, "#f4f7ff"), (QPalette.ColorRole.WindowText, "#0f172a"),
+                      (QPalette.ColorRole.Base, "#ffffff"), (QPalette.ColorRole.AlternateBase, "#f8faff"),
+                      (QPalette.ColorRole.Text, "#0f172a"), (QPalette.ColorRole.Button, "#dbe6ff"),
+                      (QPalette.ColorRole.ButtonText, "#0f172a"), (QPalette.ColorRole.Highlight, "#facc15"),
+                      (QPalette.ColorRole.HighlightedText, "#0f172a"), (QPalette.ColorRole.ToolTipBase, "#ffffff"),
+                      (QPalette.ColorRole.ToolTipText, "#0f172a"), (QPalette.ColorRole.PlaceholderText, "#94a3b8"),
+                      (QPalette.ColorRole.Link, "#1d4ed8"), (QPalette.ColorRole.BrightText, "#b91c1c")]:
+        pal.setColor(role, QColor(col))
+    app.setPalette(pal)
+    app.setStyleSheet(STYLE)
+
+
 def main():
     if os.name == "nt":
         try:
@@ -1206,7 +1244,7 @@ def main():
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setStyle("Fusion")
-    app.setStyleSheet(STYLE)
+    apply_theme(app)
     app.setWindowIcon(app_icon())
     w = Main()
     w.show()
